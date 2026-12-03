@@ -22,3 +22,8 @@
 * **Prompt:** Asked how to import `schema.sql` using phpMyAdmin (and MySQL Workbench).
 * **AI Output:** Gave step-by-step instructions to import `schema.sql` via phpMyAdmin's Import tab and verify the four tables and sample routes.
 * **What I Changed & Why:** Followed the phpMyAdmin import flow directly against my local MySQL server to create `sharecng_db` cleanly.
+
+### 4. User Authentication (`src/User.php`, `signup.php`, `login.php`, `logout.php`) & Shared Layout
+* **Prompt:** Asked for the `User` PHP OOP authentication class, shared Bootstrap layout (`header.php`/`footer.php`), `signup.php`, `login.php`, and `logout.php`, plus guidance on testing them locally with XAMPP.
+* **AI Output:** Generated PDO prepared statement queries for registration/login with `password_hash()` and `password_verify()`, client-side JS empty-field checks, and session-aware navbar links.
+* **What I Changed & Why:** Placed `signup.php`, `login.php`, and `logout.php` in the project root inside `htdocs/ShareCNG` and verified locally via `http://localhost/ShareCNG/signup.php` and phpMyAdmin. (UI styling will be refined in a later pass once core functionality is complete.)
