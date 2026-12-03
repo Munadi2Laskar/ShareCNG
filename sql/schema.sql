@@ -1,0 +1,46 @@
+CREATE DATABASE IF NOT EXISTS sharecng_db;
+USE sharecng_db;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    student_id VARCHAR(30) UNIQUE NOT NULL,
+    email VARCHAR(120) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE routes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pickup_point VARCHAR(100) NOT NULL,
+    dropoff_point VARCHAR(100) NOT NULL,
+    estimated_fare INT NOT NULL
+);
+
+CREATE TABLE rides (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    route_id INT NOT NULL,
+    creator_id INT NOT NULL,
+    departure_time DATETIME NOT NULL,
+    status ENUM('Open', 'Full', 'Canceled') DEFAULT 'Open',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (route_id) REFERENCES routes(id) ON DELETE CASCADE,
+    FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE passengers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ride_id INT NOT NULL,
+    user_id INT NOT NULL,
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_ride_passenger (ride_id, user_id),
+    FOREIGN KEY (ride_id) REFERENCES rides(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+INSERT INTO routes (pickup_point, dropoff_point, estimated_fare) VALUES
+('Metropolitan University Campus', 'Zindabazar', 120),
+('Metropolitan University Campus', 'Amberkhana', 150),
+('Metropolitan University Campus', 'Subhanighat', 100),
+('Zindabazar', 'Metropolitan University Campus', 120);
