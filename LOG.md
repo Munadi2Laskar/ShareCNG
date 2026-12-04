@@ -30,7 +30,6 @@
 ### 2026-12-03 — User Authentication & Shared Layout
 
 **What I did:**
-- Moved the project directory into `C:\xampp\htdocs\ShareCNG` to run and test locally via XAMPP Apache.
 - Built shared responsive Bootstrap layout templates in `includes/header.php` and `includes/footer.php` with dynamic session-aware navigation links.
 - Implemented the `User` OOP class (`src/User.php`) using PDO prepared statements, duplicate email/student ID checks, `password_hash()`, and `password_verify()`.
 - Created `signup.php`, `login.php`, and `logout.php` with both client-side JavaScript form validation and server-side validation, then verified user registration and hashed passwords in phpMyAdmin.
