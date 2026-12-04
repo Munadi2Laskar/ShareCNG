@@ -96,4 +96,27 @@ class User
             return ['success' => false, 'message' => 'Something went wrong while changing your password. Please try again.'];
         }
     }
+
+    public function resetPasswordByVerification(string $identifier, string $phone, string $newPassword): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT id FROM users WHERE (email = ? OR student_id = ?) AND phone = ? LIMIT 1"
+        );
+        $stmt->execute([$identifier, $identifier, $phone]);
+        $user = $stmt->fetch();
+
+        if (!$user) {
+            return ['success' => false, 'message' => 'No account matched that Email/Student ID and phone number.'];
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+        $updateStmt = $this->db->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+
+        try {
+            $updateStmt->execute([$newHash, (int) $user['id']]);
+            return ['success' => true, 'message' => 'Password has been reset! You can now log in with your new password.'];
+        } catch (PDOException $e) {
+            return ['success' => false, 'message' => 'Something went wrong while resetting the password. Please try again.'];
+        }
+    }
 }

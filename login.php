@@ -56,7 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <button type="submit" class="btn btn-success w-100">Login</button>
                 </form>
 
-                <p class="text-center mt-3 mb-0 small">
+                <div class="text-center mt-2">
+                    <a href="change_password.php" class="btn btn-link btn-sm text-decoration-none">Forgot Password?</a>
+                </div>
+
+                <p class="text-center mt-2 mb-0 small">
                     New here? <a href="signup.php">Create an account</a>
                 </p>
             </div>
