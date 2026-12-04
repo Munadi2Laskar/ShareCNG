@@ -10,14 +10,14 @@ if (isset($_SESSION['user_id'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $identifier = trim($_POST['identifier'] ?? '');
+    $password   = $_POST['password'] ?? '';
 
-    if ($email === '' || $password === '') {
-        $error = 'Email and password cannot be empty.';
+    if ($identifier === '' || $password === '') {
+        $error = 'Email or Student ID and password cannot be empty.';
     } else {
         $userModel = new User();
-        $result = $userModel->login($email, $password);
+        $result = $userModel->login($identifier, $password);
 
         if ($result['success']) {
             session_regenerate_id(true);
@@ -44,8 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <form id="loginForm" method="POST" action="login.php" novalidate>
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" id="loginEmail" class="form-control" required>
+                        <label class="form-label">Email or Student ID</label>
+                        <input type="text" name="identifier" id="loginIdentifier" class="form-control"
+                               placeholder="e.g., name@example.com or 242-134-029" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Password</label>
@@ -65,13 +66,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <script>
 document.getElementById('loginForm').addEventListener('submit', function (e) {
-    const email = document.getElementById('loginEmail').value.trim();
+    const identifier = document.getElementById('loginIdentifier').value.trim();
     const password = document.getElementById('loginPassword').value;
     const errorBox = document.getElementById('loginClientError');
 
-    if (!email || !password) {
+    if (!identifier || !password) {
         e.preventDefault();
-        errorBox.textContent = 'Email and password cannot be empty.';
+        errorBox.textContent = 'Email or Student ID and password cannot be empty.';
     } else {
         errorBox.textContent = '';
     }

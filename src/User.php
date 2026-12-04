@@ -13,7 +13,6 @@ class User
 
     public function register(string $name, string $studentId, string $email, string $phone, string $password): array
     {
-        // Check if email or student_id already exists
         $checkStmt = $this->db->prepare(
             "SELECT id FROM users WHERE email = ? OR student_id = ? LIMIT 1"
         );
@@ -23,7 +22,6 @@ class User
             return ['success' => false, 'message' => 'An account with this email or Student ID already exists.'];
         }
 
-        // Hash the password securely (never store plain text)
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt = $this->db->prepare(
@@ -38,16 +36,64 @@ class User
         }
     }
 
-    public function login(string $email, string $password): array
+    public function login(string $identifier, string $password): array
     {
-        $stmt = $this->db->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
-        $stmt->execute([$email]);
+        $stmt = $this->db->prepare(
+            "SELECT * FROM users WHERE email = ? OR student_id = ? LIMIT 1"
+        );
+        $stmt->execute([$identifier, $identifier]);
         $user = $stmt->fetch();
 
         if (!$user || !password_verify($password, $user['password_hash'])) {
-            return ['success' => false, 'message' => 'Invalid email or password.'];
+            return ['success' => false, 'message' => 'Invalid email/Student ID or password.'];
         }
 
         return ['success' => true, 'user' => $user];
+    }
+
+    public function getUserById(int $userId): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT id, name, student_id, email, phone, created_at FROM users WHERE id = ? LIMIT 1"
+        );
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+
+        return $user ?: null;
+    }
+
+    public function updateProfile(int $userId, string $name, string $phone): array
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users SET name = ?, phone = ? WHERE id = ?"
+        );
+
+        try {
+            $stmt->execute([$name, $phone, $userId]);
+            return ['success' => true, 'message' => 'Profile information updated.'];
+        } catch (PDOException $e) {
+            return ['success' => false, 'message' => 'Something went wrong while updating your profile. Please try again.'];
+        }
+    }
+
+    public function changePassword(int $userId, string $currentPassword, string $newPassword): array
+    {
+        $stmt = $this->db->prepare("SELECT password_hash FROM users WHERE id = ? LIMIT 1");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+
+        if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+            return ['success' => false, 'message' => 'Current password is incorrect.'];
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+        $updateStmt = $this->db->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+
+        try {
+            $updateStmt->execute([$newHash, $userId]);
+            return ['success' => true, 'message' => 'Password changed successfully.'];
+        } catch (PDOException $e) {
+            return ['success' => false, 'message' => 'Something went wrong while changing your password. Please try again.'];
+        }
     }
 }
