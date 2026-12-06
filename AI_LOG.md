@@ -27,3 +27,8 @@
 * **Prompt:** Asked for the `User` PHP OOP authentication class, shared Bootstrap layout (`header.php`/`footer.php`), `signup.php`, `login.php`, and `logout.php`, plus guidance on testing them locally with XAMPP.
 * **AI Output:** Generated PDO prepared statement queries for registration/login with `password_hash()` and `password_verify()`, client-side JS empty-field checks, and session-aware navbar links.
 * **What I Changed & Why:** Placed `signup.php`, `login.php`, and `logout.php` in the project root inside `htdocs/ShareCNG` and verified locally via `http://localhost/ShareCNG/signup.php` and phpMyAdmin. (UI styling will be refined in a later pass once core functionality is complete.)
+
+### 5. Profile Page, 404 Page, Email/Student ID Login & Dedicated Password Page
+- **Prompt:** Asked for `profile.php`, `404.php`, login using Student ID alongside email, a starter `index.php`, and a separate Change Password / Forgot Password page.
+- **AI Output:** Added `getUserById()`, `updateProfile()`, `changePassword()`, and `resetPasswordByVerification()` in `src/User.php`, updated `login.php` to accept email or Student ID, and created `profile.php`, `404.php`, and `change_password.php`.
+- **What I Changed & Why:** Kept `profile.php` focused on profile details with a **Change Password** button pointing to `change_password.php`, and added a **Forgot Password?** link on `login.php` so password changes/resets happen on a separate page rather than side by side on the profile screen.

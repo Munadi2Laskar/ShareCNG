@@ -38,3 +38,16 @@
 - Secure authentication and session management are required before letting logged-in students create rides, join CNG pools, or edit their profiles.
 
 ---
+
+---
+
+### 2026-12-06 — Profile Page, Dedicated Password Reset/Change & Email/ID Login
+
+**What I did:**
+- Created `profile.php` (protected by session check) to view and update user name and phone number, and added `404.php` for missing pages.
+- Updated `User::login()` and `login.php` so students can sign in with either their email address or Student ID, and added a starter `index.php` page.
+- Added a dedicated `change_password.php` page supporting both logged-in password changes (verifying current password) and logged-out password resets (verifying Email/Student ID + phone number), linking to it from `profile.php` and `login.php`.
+- Cleaned up `profile.php` to a single card so password management lives on its own page rather than side by side.
+
+**Why:**
+- Separates profile edits from password changes/resets for a cleaner user flow while giving students flexible login options and proper error handling.
