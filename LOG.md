@@ -51,3 +51,16 @@
 
 **Why:**
 - Separates profile edits from password changes/resets for a cleaner user flow while giving students flexible login options and proper error handling.
+
+
+---
+
+### 2026-12-06 — Ride Model & Ride Creation Form (`src/Ride.php`, `create_ride.php`)
+
+**What I did:**
+- Created `src/Ride.php` with `getAllRoutes()`, `createRide()`, and `joinRide()` enforcing the 5-seat CNG limit with database transactions (`FOR UPDATE` row locking) and automatic status transitions from `Open` to `Full`.
+- Built `create_ride.php` with route selection (`pickup_point` → `dropoff_point` and `estimated_fare`), `datetime-local` departure input, optional automatic first-seat booking for the ride creator, and client/server validation.
+- Added the **Post a Ride** navigation link to `includes/header.php` for logged-in users and tested ride creation end-to-end against MySQL.
+
+**Why:**
+- Core ride posting and transactional 5-seat capacity enforcement must be in place before building the ride board, route filter/pagination, and AJAX seat-joining endpoint.

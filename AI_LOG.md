@@ -32,3 +32,8 @@
 - **Prompt:** Asked for `profile.php`, `404.php`, login using Student ID alongside email, a starter `index.php`, and a separate Change Password / Forgot Password page.
 - **AI Output:** Added `getUserById()`, `updateProfile()`, `changePassword()`, and `resetPasswordByVerification()` in `src/User.php`, updated `login.php` to accept email or Student ID, and created `profile.php`, `404.php`, and `change_password.php`.
 - **What I Changed & Why:** Kept `profile.php` focused on profile details with a **Change Password** button pointing to `change_password.php`, and added a **Forgot Password?** link on `login.php` so password changes/resets happen on a separate page rather than side by side on the profile screen.
+
+### 6. Ride Model & Ride Creation Page (`src/Ride.php`, `create_ride.php`)
+- **Prompt:** Asked for `src/Ride.php` (ride creation and transactional 5-seat joining logic) and `create_ride.php`, then debugged a PHP tag syntax error in `includes/header.php` and matched column names to `sql/schema.sql`.
+- **AI Output:** Generated `Ride::getAllRoutes()`, `Ride::createRide()`, and `Ride::joinRide()` using PDO transactions and `SELECT ... FOR UPDATE`, plus `create_ride.php` with JS and PHP validation.
+- **What I Changed & Why:** Aligned the `routes` query and dropdown labels with the exact schema columns (`pickup_point`, `dropoff_point`, `estimated_fare`) and left `getFilteredRides()` and `countFilteredRides()` unimplemented so I can write the route filtering and pagination queries manually without AI.
