@@ -58,3 +58,8 @@
 - **AI Output:** Generated `assets/css/style.css` with Bootstrap 5.3 CSS variable overrides, updated `includes/header.php` and `includes/footer.php` with Google Fonts, Material Symbols Outlined, sticky navigation shell, and toast notifications, and refactored `index.php`, `create_ride.php`, and `my_rides.php` into 12-column card layouts with 5-dot seat indicators, route filter chips, and a live fare-split preview.
 - **What I Changed & Why:** Resolved a `headers already sent` warning in `create_ride.php` by moving `session_start()`, CSRF validation, and `header('Location: index.php')` above `require_once 'includes/header.php'`, and verified live AJAX seat booking and dark/light theme switching across all updated views.
 
+### 11. Auth & Account Pages Restyled to Match Stitch Design System
+- **Prompt:** Asked to overhaul all remaining UI pages (`login.php`, `signup.php`, `profile.php`, `change_password.php`) so the entire application shares the same Material 3 Pine & Teal design system.
+- **AI Output:** Refactored `login.php`, `signup.php`, `profile.php`, and `change_password.php` with `cng-card`, `cng-input`, `cng-inset-box`, Material Symbols Outlined icons, `$_SESSION['student_id']` badge support, and pre-header redirect ordering.
+- **What I Changed & Why:** Verified login, registration, profile updates, password reset/change, and light/dark mode contrast across all four screens.
+

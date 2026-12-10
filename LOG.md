@@ -115,3 +115,15 @@
 **Why:**
 - Replaces generic table layouts with a cohesive, accessible transit interface tailored for Metropolitan University students in both light and dark modes while preserving all PHP/PDO/CSRF/AJAX functionality.
 
+---
+
+### 2026-12-10 — Complete UI Consistency Across Auth & Account Pages
+
+**What I did:**
+- Updated `login.php`, `signup.php`, `profile.php`, and `change_password.php` to use the Material 3 Pine & Teal design system (`cng-card`, `cng-input`, `btn-cng-primary`, `btn-cng-secondary`, `cng-inset-box`, and `Material Symbols Outlined` icons).
+- Stored `$_SESSION['student_id']` on login and profile load so the top-bar student badge displays `First Name · Student ID` across all authenticated pages.
+- Ensured all session initialization, CSRF validation, and `header('Location: ...')` redirects run before including `includes/header.php`.
+
+**Why:**
+- Brings 100% visual and interactive consistency across every public and authenticated page of ShareCNG in both light and dark modes.
+

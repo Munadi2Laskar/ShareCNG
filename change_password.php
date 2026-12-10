@@ -1,6 +1,10 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/src/Csrf.php';
 require_once __DIR__ . '/src/User.php';
-require_once __DIR__ . '/includes/header.php';
 
 $isLoggedIn = isset($_SESSION['user_id']);
 $userModel = new User();
@@ -48,76 +52,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h3 class="card-title mb-2 text-center">
-                    <?= $isLoggedIn ? 'Change Password' : 'Reset Forgotten Password' ?>
-                </h3>
-                <p class="text-muted small text-center mb-3">
+<div class="row justify-content-center py-2 py-md-4">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="cng-card d-flex flex-column gap-4">
+            <header class="d-flex flex-column gap-1 text-center">
+                <div class="mx-auto mb-1 cng-brand-icon" style="width: 44px; height: 44px;">
+                    <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">lock_reset</span>
+                </div>
+                <h1 class="cng-section-title"><?= $isLoggedIn ? 'Change Password' : 'Reset Password' ?></h1>
+                <p class="cng-page-subtitle">
                     <?= $isLoggedIn
-                        ? 'Update your account password below.'
+                        ? 'Update your ShareCNG account password below.'
                         : 'Verify your Email or Student ID and phone number to set a new password.' ?>
                 </p>
+            </header>
 
-                <?php if ($error): ?>
-                    <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
-                <?php endif; ?>
-                <?php if ($success): ?>
-                    <div class="alert alert-success">
-                        <?= htmlspecialchars($success) ?>
-                        <?php if (!$isLoggedIn): ?>
-                            <a href="login.php" class="alert-link">Go to Login</a>.
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
+            <?php if ($error): ?>
+                <div class="p-3 rounded" style="background-color: var(--cng-error-container); color: var(--cng-on-error-container); font-size: 14px; font-weight: 600;">
+                    <?= htmlspecialchars($error) ?>
+                </div>
+            <?php endif; ?>
 
-                <form id="changePasswordForm" method="POST" action="change_password.php" novalidate>
-                    <?= Csrf::field() ?>
-                    <?php if ($isLoggedIn): ?>
-                        <div class="mb-3">
-                            <label class="form-label">Current Password</label>
-                            <input type="password" name="current_password" id="currentPassword" class="form-control" required>
-                        </div>
-                    <?php else: ?>
-                        <div class="mb-3">
-                            <label class="form-label">Email or Student ID</label>
-                            <input type="text" name="identifier" id="resetIdentifier" class="form-control"
-                                   placeholder="e.g., name@example.com or 242-134-029" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Registered Phone Number</label>
-                            <input type="text" name="phone" id="resetPhone" class="form-control"
-                                   placeholder="017XXXXXXXX" required>
-                        </div>
-                    <?php endif; ?>
-
-                    <div class="mb-3">
-                        <label class="form-label">New Password (min 6 characters)</label>
-                        <input type="password" name="new_password" id="newPassword" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Confirm New Password</label>
-                        <input type="password" name="confirm_password" id="confirmPassword" class="form-control" required>
-                    </div>
-
-                    <div id="cpClientError" class="text-danger small mb-2"></div>
-                    <button type="submit" class="btn btn-success w-100">
-                        <?= $isLoggedIn ? 'Update Password' : 'Reset Password' ?>
-                    </button>
-                </form>
-
-                <div class="text-center mt-3 small">
-                    <?php if ($isLoggedIn): ?>
-                        <a href="profile.php">Back to Profile</a>
-                    <?php else: ?>
-                        <a href="login.php">Back to Login</a>
+            <?php if ($success): ?>
+                <div class="p-3 rounded" style="background-color: var(--cng-secondary-container); color: var(--cng-on-secondary-container); font-size: 14px; font-weight: 600;">
+                    <?= htmlspecialchars($success) ?>
+                    <?php if (!$isLoggedIn): ?>
+                        <a href="login.php" class="fw-bold text-decoration-underline" style="color: inherit;">Go to Login</a>.
                     <?php endif; ?>
                 </div>
-            </div>
+            <?php endif; ?>
+
+            <form id="changePasswordForm" method="POST" action="change_password.php" class="d-flex flex-column gap-3" novalidate>
+                <?= Csrf::field() ?>
+
+                <?php if ($isLoggedIn): ?>
+                    <div class="d-flex flex-column gap-1">
+                        <label for="currentPassword" class="fw-semibold small">Current Password</label>
+                        <input type="password" name="current_password" id="currentPassword" class="form-control cng-input" required>
+                    </div>
+                <?php else: ?>
+                    <div class="d-flex flex-column gap-1">
+                        <label for="resetIdentifier" class="fw-semibold small">Email or Student ID</label>
+                        <input type="text" name="identifier" id="resetIdentifier" class="form-control cng-input"
+                               placeholder="e.g., name@example.com or 242-134-029" required>
+                    </div>
+                    <div class="d-flex flex-column gap-1">
+                        <label for="resetPhone" class="fw-semibold small">Registered Phone Number</label>
+                        <input type="text" name="phone" id="resetPhone" class="form-control cng-input cng-mono"
+                               placeholder="017XXXXXXXX" required>
+                    </div>
+                <?php endif; ?>
+
+                <div class="d-flex flex-column gap-1">
+                    <label for="newPassword" class="fw-semibold small">New Password (min 6 characters)</label>
+                    <input type="password" name="new_password" id="newPassword" class="form-control cng-input" required>
+                </div>
+
+                <div class="d-flex flex-column gap-1">
+                    <label for="confirmPassword" class="fw-semibold small">Confirm New Password</label>
+                    <input type="password" name="confirm_password" id="confirmPassword" class="form-control cng-input" required>
+                </div>
+
+                <div id="cpClientError" class="small fw-semibold" style="color: #BA1A1A;"></div>
+
+                <button type="submit" class="btn-cng-primary w-100 py-2">
+                    <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">check_circle</span>
+                    <span><?= $isLoggedIn ? 'Update Password' : 'Reset Password' ?></span>
+                </button>
+            </form>
+
+            <footer class="text-center cng-ride-meta pt-1">
+                <?php if ($isLoggedIn): ?>
+                    <a href="profile.php" class="fw-semibold text-decoration-none">Back to Profile</a>
+                <?php else: ?>
+                    <a href="login.php" class="fw-semibold text-decoration-none">Back to Login</a>
+                <?php endif; ?>
+            </footer>
         </div>
     </div>
 </div>
