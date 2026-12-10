@@ -1,6 +1,3 @@
-CREATE DATABASE IF NOT EXISTS sharecng_db;
-USE sharecng_db;
-
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -37,12 +34,8 @@ CREATE TABLE rides (
     id INT AUTO_INCREMENT PRIMARY KEY,
     route_id INT NOT NULL,
     creator_id INT NOT NULL,
-    
-    -- 👇 ADDED HERE 👇
     driver_id INT NULL DEFAULT NULL,
     CONSTRAINT fk_rides_driver FOREIGN KEY (driver_id) REFERENCES drivers(id) ON DELETE SET NULL,
-    -- 👆 ADDED HERE 👆
-    
     departure_time DATETIME NOT NULL,
     status ENUM('Open', 'Full', 'Canceled') DEFAULT 'Open',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
