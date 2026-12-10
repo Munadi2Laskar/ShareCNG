@@ -14,35 +14,41 @@ if (!isset($_SESSION['user_id'])) {
 $userId = (int) $_SESSION['user_id'];
 $userModel = new User();
 
-$profileMessage = '';
-$profileError = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name  = trim($_POST['name'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-
-    if (!Csrf::validate($_POST['csrf_token'] ?? null)) {
-        $profileError = 'Invalid or expired security token. Please refresh and try again.';
-    } elseif ($name === '' || $phone === '') {
-        $profileError = 'Name and phone number cannot be empty.';
-    } else {
-        $result = $userModel->updateProfile($userId, $name, $phone);
-        if ($result['success']) {
-            $profileMessage = $result['message'];
-            $_SESSION['user_name'] = $name;
-        } else {
-            $profileError = $result['message'];
-        }
-    }
-}
-
 $currentUser = $userModel->getUserById($userId);
 if (!$currentUser) {
     header('Location: logout.php');
     exit;
 }
 
-$_SESSION['student_id'] = $currentUser['student_id'];
+$profileMessage = '';
+$profileError = '';
+$needsCompletion = empty($currentUser['student_id']) || empty($currentUser['phone']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name      = trim($_POST['name'] ?? '');
+    $phone     = trim($_POST['phone'] ?? '');
+    $studentId = empty($currentUser['student_id']) ? trim($_POST['student_id'] ?? '') : null;
+
+    if (!Csrf::validate($_POST['csrf_token'] ?? null)) {
+        $profileError = 'Invalid or expired security token. Please refresh and try again.';
+    } elseif ($name === '' || $phone === '') {
+        $profileError = 'Name and phone number cannot be empty.';
+    } elseif ($studentId !== null && $studentId === '') {
+        $profileError = 'Please enter your Metropolitan University Student ID.';
+    } else {
+        $result = $userModel->updateProfile($userId, $name, $phone, $studentId);
+        if ($result['success']) {
+            $profileMessage = $result['message'];
+            $_SESSION['user_name'] = $name;
+            $currentUser = $userModel->getUserById($userId);
+            $needsCompletion = empty($currentUser['student_id']) || empty($currentUser['phone']);
+        } else {
+            $profileError = $result['message'];
+        }
+    }
+}
+
+$_SESSION['student_id'] = $currentUser['student_id'] ?? '';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -54,6 +60,13 @@ require_once __DIR__ . '/includes/header.php';
         <h1 class="cng-page-title">Student Profile</h1>
         <p class="cng-page-subtitle">Manage your display name and contact phone number shown to fellow ride passengers.</p>
     </section>
+
+    <?php if ($needsCompletion): ?>
+        <div class="p-3 rounded d-flex align-items-center gap-2" style="background-color: var(--cng-secondary-container); color: var(--cng-on-secondary-container); font-size: 14px; font-weight: 600;">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">info</span>
+            <span>Welcome! Please complete your Student ID and phone number so fellow riders can coordinate with you.</span>
+        </div>
+    <?php endif; ?>
 
     <div class="row g-4 align-items-start">
         <!-- Edit Profile Form -->
@@ -80,19 +93,32 @@ require_once __DIR__ . '/includes/header.php';
                            value="<?= htmlspecialchars($currentUser['name']) ?>" required>
                 </div>
 
+                <?php if (empty($currentUser['student_id'])): ?>
+                    <div class="d-flex flex-column gap-1">
+                        <label for="profileStudentId" class="fw-semibold small">Student ID</label>
+                        <input type="text" name="student_id" id="profileStudentId" class="form-control cng-input cng-mono"
+                               placeholder="e.g., 242-134-029" required>
+                    </div>
+                <?php endif; ?>
+
                 <div class="d-flex flex-column gap-1">
                     <label for="profilePhone" class="fw-semibold small">Phone Number</label>
                     <input type="text" name="phone" id="profilePhone" class="form-control cng-input cng-mono"
-                           value="<?= htmlspecialchars($currentUser['phone']) ?>" required>
+                           value="<?= htmlspecialchars($currentUser['phone'] ?? '') ?>" placeholder="017XXXXXXXX" required>
                 </div>
 
                 <div id="profileClientError" class="small fw-semibold" style="color: #BA1A1A;"></div>
 
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
-                    <a href="change_password.php" class="btn-cng-secondary">
-                        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">lock_reset</span>
-                        <span>Change Password</span>
-                    </a>
+                    <?php if (!empty($currentUser['password_hash'])): ?>
+                        <a href="change_password.php" class="btn-cng-secondary">
+                            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">lock_reset</span>
+                            <span>Change Password</span>
+                        </a>
+                    <?php else: ?>
+                        <span class="cng-ride-meta">Signed in via Google</span>
+                    <?php endif; ?>
+
                     <button type="submit" class="btn-cng-primary px-4">
                         <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">check_circle</span>
                         <span>Save Profile</span>
@@ -106,12 +132,14 @@ require_once __DIR__ . '/includes/header.php';
             <article class="cng-card d-flex flex-column gap-3">
                 <header class="d-flex align-items-center justify-content-between gap-2">
                     <h2 class="cng-ride-title">University Credentials</h2>
-                    <span class="cng-badge-open">Verified</span>
+                    <span class="cng-badge-open"><?= !empty($currentUser['student_id']) ? 'Verified' : 'Incomplete' ?></span>
                 </header>
 
                 <div class="cng-inset-box d-flex flex-column gap-1">
                     <span class="cng-ride-meta">Student ID</span>
-                    <span class="cng-mono fw-semibold" style="font-size: 15px;"><?= htmlspecialchars($currentUser['student_id']) ?></span>
+                    <span class="cng-mono fw-semibold" style="font-size: 15px;">
+                        <?= !empty($currentUser['student_id']) ? htmlspecialchars($currentUser['student_id']) : 'Not set yet' ?>
+                    </span>
                 </div>
 
                 <div class="cng-inset-box d-flex flex-column gap-1">
@@ -136,11 +164,12 @@ require_once __DIR__ . '/includes/header.php';
 document.getElementById('profileForm').addEventListener('submit', function (e) {
     const name  = document.getElementById('profileName').value.trim();
     const phone = document.getElementById('profilePhone').value.trim();
+    const sidEl = document.getElementById('profileStudentId');
     const err   = document.getElementById('profileClientError');
 
-    if (!name || !phone) {
+    if (!name || !phone || (sidEl && !sidEl.value.trim())) {
         e.preventDefault();
-        err.textContent = 'Name and phone number cannot be empty.';
+        err.textContent = 'Please fill in all required profile fields.';
     } else {
         err.textContent = '';
     }

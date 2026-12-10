@@ -4,12 +4,13 @@ USE sharecng_db;
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    student_id VARCHAR(30) UNIQUE NOT NULL,
-    email VARCHAR(120) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    google_id VARCHAR(255) NULL UNIQUE,     -- Added here
+    student_id VARCHAR(30) NULL UNIQUE,     -- Changed to NULL
+    phone VARCHAR(20) NULL,                 -- Changed to NULL
+    password_hash VARCHAR(255) NULL,        -- Changed to NULL
     dark_mode TINYINT(1) NOT NULL DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE routes (

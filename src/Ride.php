@@ -111,20 +111,18 @@ class Ride
         }
     }
 
-    // Added getFilteredRides(?int $routeId, int $limit, int $offset, ?int $currentUserId = null): array
-        public function countFilteredRides(?int $routeId = null): int
+    public function countFilteredRides(?int $routeId = null): int
     {
-        $sql = "SELECT COUNT(*) FROM rides";
+        $sql = "SELECT COUNT(*) FROM rides WHERE status != 'Canceled'";
         $params = [];
 
         if ($routeId !== null) {
-            $sql .= " WHERE route_id = ?";
+            $sql .= " AND route_id = ?";
             $params[] = $routeId;
         }
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
-
         return (int) $stmt->fetchColumn();
     }
 
@@ -159,10 +157,12 @@ class Ride
                 JOIN users  u  ON r.creator_id = u.id
                 LEFT JOIN passengers p ON p.ride_id = r.id";
 
+        $whereClauses = ["r.status != 'Canceled'"];
         if ($routeId !== null) {
-            $sql .= " WHERE r.route_id = ?";
+            $whereClauses[] = "r.route_id = ?";
             $params[] = $routeId;
         }
+        $sql .= " WHERE " . implode(" AND ", $whereClauses);
 
         $sql .= " GROUP BY r.id
                   ORDER BY r.departure_time ASC
@@ -183,7 +183,7 @@ class Ride
         $stmt->execute();
         return $stmt->fetchAll();
     }
-    
+
     public function leaveRide(int $rideId, int $userId): array
     {
         $this->db->beginTransaction();
@@ -240,6 +240,28 @@ class Ride
         }
 
         return ['success' => true, 'message' => 'Ride canceled successfully.'];
+    }
+
+    public function flushCanceledRides(int $creatorId): array
+    {
+        try {
+            $stmt = $this->db->prepare(
+                "DELETE FROM rides WHERE creator_id = ? AND status = 'Canceled'"
+            );
+            $stmt->execute([$creatorId]);
+            $deleted = $stmt->rowCount();
+
+            if ($deleted === 0) {
+                return ['success' => false, 'message' => 'No canceled rides to clear.'];
+            }
+
+            return [
+                'success' => true,
+                'message' => "Cleared {$deleted} canceled " . ($deleted === 1 ? 'ride.' : 'rides.')
+            ];
+        } catch (PDOException $e) {
+            return ['success' => false, 'message' => 'Could not clear canceled rides.'];
+        }
     }
 
     public function getUserRides(int $userId): array

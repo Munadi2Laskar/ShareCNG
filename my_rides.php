@@ -1,6 +1,10 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/src/Csrf.php';
 require_once __DIR__ . '/src/Ride.php';
-require_once __DIR__ . '/includes/header.php';
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
@@ -32,12 +36,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $error = $res['message'];
         }
+    } elseif ($action === 'flush_canceled') {
+        $res = $rideModel->flushCanceledRides($userId);
+        if ($res['success']) {
+            $message = $res['message'];
+        } else {
+            $error = $res['message'];
+        }
     }
 }
 
 $userRides    = $rideModel->getUserRides($userId);
 $createdRides = $userRides['created'];
 $joinedRides  = $userRides['joined'];
+
+$hasCanceledCreated = false;
+foreach ($createdRides as $cr) {
+    if ($cr['status'] === 'Canceled') {
+        $hasCanceledCreated = true;
+        break;
+    }
+}
 
 function formatMyRideDate(string $datetime): string
 {
@@ -62,6 +81,8 @@ function formatMyRideDate(string $datetime): string
     }
     return date('D, M j · h:i A', $ts);
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="d-flex flex-column gap-4">
@@ -178,9 +199,22 @@ function formatMyRideDate(string $datetime): string
 
     <!-- Section 2: Rides I Posted -->
     <section aria-labelledby="posted-heading" class="d-flex flex-column gap-3">
-        <div class="d-flex align-items-center gap-2">
-            <h2 id="posted-heading" class="cng-section-title">Rides I Posted</h2>
-            <span class="cng-badge-count cng-mono" role="status"><?= count($createdRides) ?></span>
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <h2 id="posted-heading" class="cng-section-title">Rides I Posted</h2>
+                <span class="cng-badge-count cng-mono" role="status"><?= count($createdRides) ?></span>
+            </div>
+
+            <?php if ($hasCanceledCreated): ?>
+                <form method="POST" action="my_rides.php" onsubmit="return confirm('Permanently remove all your canceled rides?');">
+                    <?= Csrf::field() ?>
+                    <input type="hidden" name="action" value="flush_canceled">
+                    <button type="submit" class="btn-cng-secondary is-leave">
+                        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">delete_sweep</span>
+                        <span>Clear Canceled</span>
+                    </button>
+                </form>
+            <?php endif; ?>
         </div>
 
         <?php if (empty($createdRides)): ?>

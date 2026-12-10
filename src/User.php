@@ -62,17 +62,29 @@ class User
         return $user ?: null;
     }
 
-    public function updateProfile(int $userId, string $name, string $phone): array
+public function updateProfile(int $userId, string $name, string $phone, ?string $studentId = null): array
     {
-        $stmt = $this->db->prepare(
-            "UPDATE users SET name = ?, phone = ? WHERE id = ?"
-        );
-
         try {
-            $stmt->execute([$name, $phone, $userId]);
-            return ['success' => true, 'message' => 'Profile information updated.'];
+            if ($studentId !== null && $studentId !== '') {
+                // Check if another user already owns this Student ID
+                $chk = $this->db->prepare('SELECT id FROM users WHERE student_id = ? AND id != ? LIMIT 1');
+                $chk->execute([$studentId, $userId]);
+                if ($chk->fetch()) {
+                    return ['success' => false, 'message' => 'That Student ID is already registered to another account.'];
+                }
+
+                $stmt = $this->db->prepare(
+                    'UPDATE users SET name = ?, phone = ?, student_id = COALESCE(NULLIF(student_id, ""), ?) WHERE id = ?'
+                );
+                $stmt->execute([$name, $phone, $studentId, $userId]);
+            } else {
+                $stmt = $this->db->prepare('UPDATE users SET name = ?, phone = ? WHERE id = ?');
+                $stmt->execute([$name, $phone, $userId]);
+            }
+
+            return ['success' => true, 'message' => 'Profile updated successfully.'];
         } catch (PDOException $e) {
-            return ['success' => false, 'message' => 'Something went wrong while updating your profile. Please try again.'];
+            return ['success' => false, 'message' => 'Could not update profile.'];
         }
     }
 
@@ -124,5 +136,52 @@ class User
     {
         $stmt = $this->db->prepare("UPDATE users SET dark_mode = ? WHERE id = ?");
         return $stmt->execute([$enabled ? 1 : 0, $userId]);
+    }
+
+    public function findOrCreateGoogleUser(string $googleId, string $email, string $name): array
+    {
+        // 1. Check if already linked via google_id
+        $stmt = $this->db->prepare(
+            'SELECT id, name, student_id, email, phone, dark_mode FROM users WHERE google_id = ? LIMIT 1'
+        );
+        $stmt->execute([$googleId]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            return ['success' => true, 'user' => $user];
+        }
+
+        // 2. Check if a user with the same email already signed up manually -> link google_id
+        $emailStmt = $this->db->prepare(
+            'SELECT id, name, student_id, email, phone, dark_mode FROM users WHERE email = ? LIMIT 1'
+        );
+        $emailStmt->execute([$email]);
+        $existingByEmail = $emailStmt->fetch();
+
+        if ($existingByEmail) {
+            $linkStmt = $this->db->prepare('UPDATE users SET google_id = ? WHERE id = ?');
+            $linkStmt->execute([$googleId, (int) $existingByEmail['id']]);
+            return ['success' => true, 'user' => $existingByEmail];
+        }
+
+        // 3. Otherwise create a new user row (student_id & phone can be completed in Profile)
+        $insertStmt = $this->db->prepare(
+            'INSERT INTO users (name, student_id, email, google_id, password_hash, phone, dark_mode)
+             VALUES (?, NULL, ?, ?, NULL, NULL, 0)'
+        );
+        $insertStmt->execute([$name, $email, $googleId]);
+        $newId = (int) $this->db->lastInsertId();
+
+        return [
+            'success' => true,
+            'user' => [
+                'id'         => $newId,
+                'name'       => $name,
+                'student_id' => null,
+                'email'      => $email,
+                'phone'      => null,
+                'dark_mode'  => 0,
+            ],
+        ];
     }
 }

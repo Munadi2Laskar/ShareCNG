@@ -127,3 +127,13 @@
 **Why:**
 - Brings 100% visual and interactive consistency across every public and authenticated page of ShareCNG in both light and dark modes.
 
+---
+
+### 2026-12-10 — Google Sign-In Integration & Canceled Ride Cleanup
+
+**What I did:**
+- **Google Identity Services Sign-In (`google_callback.php`, `src/User.php`, `login.php`, `signup.php`, `profile.php`):** Added OAuth ID token verification (`User::loginWithGoogle()`), automatic email linking for existing accounts, nullable `student_id`/`phone`/`password_hash` with `google_id` in `users`, and one-time `student_id` completion on `profile.php`.
+- **Canceled Ride Filtering & Manual Flush (`src/Ride.php`, `my_rides.php`):** Excluded `Canceled` rides from `Ride::countFilteredRides()` and `Ride::getFilteredRides()` on the public Ride Board (`index.php`), and added `Ride::flushCanceledRides()` with a CSRF-protected **Clear Canceled** button in `my_rides.php`.
+
+**Why:**
+- Allows Metropolitan University students to sign in with Google in one click while still capturing their Student ID and phone number for ride coordination, and keeps the public Ride Board focused on active rides without losing personal history until cleared.

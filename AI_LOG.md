@@ -63,3 +63,7 @@
 - **AI Output:** Refactored `login.php`, `signup.php`, `profile.php`, and `change_password.php` with `cng-card`, `cng-input`, `cng-inset-box`, Material Symbols Outlined icons, `$_SESSION['student_id']` badge support, and pre-header redirect ordering.
 - **What I Changed & Why:** Verified login, registration, profile updates, password reset/change, and light/dark mode contrast across all four screens.
 
+### 12. Google Identity Services Sign-In & Canceled Ride Cleanup
+- **Prompt:** Asked to add Google Sign-In (linking existing accounts by email and allowing first-time Google users to complete their Student ID on `profile.php`) and to automatically hide canceled rides from the public Ride Board with a manual flush button in `my_rides.php`.
+- **AI Output:** Implemented `google_callback.php`, `User::loginWithGoogle()`, one-time `student_id` completion in `User::updateProfile()` and `profile.php`, `WHERE status != 'Canceled'` filtering in `Ride::countFilteredRides()`/`Ride::getFilteredRides()`, and `Ride::flushCanceledRides()` wired to a **Clear Canceled** form in `my_rides.php`.
+- **What I Changed & Why:** Verified both new and returning Google Sign-In flows, ensured `config/google.php` stays excluded from version control, and tested hiding and flushing canceled rides.
