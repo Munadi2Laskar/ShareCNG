@@ -60,9 +60,13 @@ if (isset($_SESSION['user_id'])) {
             <a href="index.php" class="cng-nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>">Ride Board</a>
             <a href="create_ride.php" class="cng-nav-link <?= $currentPage === 'create_ride.php' ? 'active' : '' ?>">Post a Ride</a>
             <a href="my_rides.php" class="cng-nav-link <?= $currentPage === 'my_rides.php' ? 'active' : '' ?>">My Rides</a>
+            <a href="<?= isset($_SESSION['driver_id']) ? 'driver_dashboard.php' : 'driver_auth.php' ?>"
+               class="cng-nav-link <?= in_array($currentPage, ['driver_auth.php', 'driver_dashboard.php'], true) ? 'active' : '' ?>">
+                Driver Portal
+            </a>
         </nav>
 
-        <!-- Right Controls: Theme Toggle, Student Pill / Auth & Mobile Menu -->
+        <!-- Right Controls: Theme Toggle, Student/Driver Pill & Mobile Menu -->
         <div class="d-flex align-items-center gap-2">
             <a href="toggle_theme.php" class="cng-icon-btn" aria-label="<?= $isDark ? 'Switch to light mode' : 'Switch to dark mode' ?>" title="<?= $isDark ? 'Switch to light mode' : 'Switch to dark mode' ?>">
                 <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true"><?= $isDark ? 'light_mode' : 'dark_mode' ?></span>
@@ -75,6 +79,11 @@ if (isset($_SESSION['user_id'])) {
                 </a>
                 <a href="logout.php" class="cng-icon-btn d-none d-md-inline-flex" aria-label="Logout" title="Logout">
                     <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">logout</span>
+                </a>
+            <?php elseif (isset($_SESSION['driver_id'])): ?>
+                <a href="driver_dashboard.php" class="cng-user-pill d-none d-sm-inline-flex" title="Driver Dashboard">
+                    <span class="cng-avatar-circle">DR</span>
+                    <span><?= htmlspecialchars($_SESSION['driver_name'] ?? 'Driver') ?></span>
                 </a>
             <?php else: ?>
                 <a href="login.php" class="cng-nav-link d-none d-sm-inline-flex <?= $currentPage === 'login.php' ? 'active' : '' ?>">Login</a>
@@ -95,6 +104,10 @@ if (isset($_SESSION['user_id'])) {
             <a href="index.php" class="cng-nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>">Ride Board</a>
             <a href="create_ride.php" class="cng-nav-link <?= $currentPage === 'create_ride.php' ? 'active' : '' ?>">Post a Ride</a>
             <a href="my_rides.php" class="cng-nav-link <?= $currentPage === 'my_rides.php' ? 'active' : '' ?>">My Rides</a>
+            <a href="<?= isset($_SESSION['driver_id']) ? 'driver_dashboard.php' : 'driver_auth.php' ?>"
+               class="cng-nav-link <?= in_array($currentPage, ['driver_auth.php', 'driver_dashboard.php'], true) ? 'active' : '' ?>">
+                Driver Portal
+            </a>
             <?php if (isset($_SESSION['user_id'])): ?>
                 <a href="profile.php" class="cng-nav-link <?= in_array($currentPage, ['profile.php', 'change_password.php'], true) ? 'active' : '' ?>">
                     Profile (<?= htmlspecialchars($_SESSION['user_name']) ?>)

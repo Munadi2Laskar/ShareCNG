@@ -5,14 +5,20 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/src/Csrf.php';
 require_once __DIR__ . '/src/Ride.php';
+require_once __DIR__ . '/src/Driver.php';
 
 $rideModel     = new Ride();
+$driverModel   = new Driver();
 $routes        = $rideModel->getAllRoutes();
 $currentUserId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
 
 // Fetch up to 3 upcoming active rides for the live homepage preview
 $upcomingRides = $rideModel->getFilteredRides(null, 3, 0, $currentUserId);
-$defaultDep    = date('Y-m-d\TH:i', strtotime('+1 hour'));
+
+// Fetch up to 3 available registered CNG drivers
+$availableDrivers = $driverModel->getAvailableDrivers(3);
+
+$defaultDep = date('Y-m-d\TH:i', strtotime('+1 hour'));
 
 function formatHomeRideDate(string $datetime): string
 {
@@ -308,7 +314,57 @@ require_once __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </section>
 
-    <!-- 5. Multi-Column Campus Footer -->
+    <!-- 5. Registered Campus CNG Drivers Strip -->
+    <section aria-labelledby="drivers-heading" class="d-flex flex-column gap-3">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+            <div class="d-flex flex-column gap-1">
+                <h2 id="drivers-heading" class="cng-section-title" style="font-size: 26px;">Registered Campus CNG Drivers</h2>
+                <p class="cng-page-subtitle">On-duty Sylhet CNG drivers registered for Metropolitan University routes.</p>
+            </div>
+            <a href="<?= isset($_SESSION['driver_id']) ? 'driver_dashboard.php' : 'driver_auth.php' ?>" class="d-inline-flex align-items-center gap-1 fw-semibold text-decoration-none">
+                <span><?= isset($_SESSION['driver_id']) ? 'Open Driver Dispatch' : 'Register as a CNG Driver' ?></span>
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">arrow_forward</span>
+            </a>
+        </div>
+
+        <?php if (empty($availableDrivers)): ?>
+            <div class="cng-card d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <p class="cng-page-subtitle mb-0">Own or drive a CNG auto-rickshaw in Sylhet? Register your vehicle to accept campus group rides.</p>
+                <a href="driver_auth.php" class="btn-cng-secondary">Join Driver Portal</a>
+            </div>
+        <?php else: ?>
+            <div class="row g-3 align-items-stretch">
+                <?php foreach ($availableDrivers as $drv): ?>
+                    <div class="col-12 col-md-4">
+                        <article class="cng-card h-100 d-flex flex-column justify-content-between gap-3">
+                            <div class="d-flex flex-column gap-2">
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <span class="cng-badge-open">On Duty</span>
+                                    <span class="cng-mono fw-semibold small" style="color: var(--cng-fare-accent);">
+                                        <?= htmlspecialchars($drv['vehicle_number']) ?>
+                                    </span>
+                                </div>
+                                <h3 class="cng-ride-title mb-0"><?= htmlspecialchars($drv['name']) ?></h3>
+                                <p class="cng-ride-meta mb-0 d-flex align-items-center gap-1">
+                                    <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">location_on</span>
+                                    <span><?= htmlspecialchars($drv['stand_area']) ?></span>
+                                </p>
+                            </div>
+
+                            <div class="cng-inset-box d-flex align-items-center justify-content-between py-2 px-3">
+                                <span class="cng-ride-meta">Direct Contact</span>
+                                <a href="tel:<?= htmlspecialchars($drv['phone']) ?>" class="cng-mono fw-semibold text-decoration-none" style="font-size: 13px;">
+                                    <?= htmlspecialchars($drv['phone']) ?>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- 6. Multi-Column Campus Footer -->
     <footer class="cng-card mt-2">
         <div class="row g-4">
             <div class="col-12 col-sm-6 col-md-4 d-flex flex-column gap-2">
@@ -335,6 +391,7 @@ require_once __DIR__ . '/includes/header.php';
                 <a href="index.php" class="cng-ride-meta text-decoration-none">Ride Board</a>
                 <a href="<?= $currentUserId ? 'create_ride.php' : 'login.php' ?>" class="cng-ride-meta text-decoration-none">Post a Ride</a>
                 <a href="<?= $currentUserId ? 'my_rides.php' : 'login.php' ?>" class="cng-ride-meta text-decoration-none">My Rides &amp; CSV Export</a>
+                <a href="<?= isset($_SESSION['driver_id']) ? 'driver_dashboard.php' : 'driver_auth.php' ?>" class="cng-ride-meta text-decoration-none">CNG Driver Portal</a>
             </div>
 
             <div class="col-12 col-md-2 d-flex flex-column gap-1">

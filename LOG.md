@@ -150,3 +150,14 @@
 **Why:**
 - Gives visitors and returning students an informative, welcoming entry point showcasing campus routes, fare splits, and live upcoming rides before jumping into the full Ride Board.
 
+---
+
+### 2026-12-10 — CNG Driver Portal, Live Student Ride Dispatch & Driver Directory
+
+**What I did:**
+- **Database Schema (`sql/schema.sql`):** Added the `drivers` table (`name`, `phone`, `email`, `password_hash`, `vehicle_number`, `license_number`, `stand_area`, `is_available`) and a nullable `driver_id` foreign key on `rides` (`ON DELETE SET NULL`).
+- **Driver Model & Portal (`src/Driver.php`, `driver_auth.php`, `driver_dashboard.php`, `driver_password.php`):** Built an isolated CNG driver registration, login, vehicle/license profile management, and password change/reset flow using `$_SESSION['driver_id']`, along with a live dispatch feed showing active student rides, passenger counts, fares, lead student contacts, and a one-click **Accept Trip** action.
+- **Navigation & Homepage Driver Strip (`includes/header.php`, `login.php`, `home.php`):** Added **Driver Portal** links in the top navbar, mobile drawer, student login card, and footer, plus a **Registered Campus CNG Drivers** section on `home.php` displaying on-duty drivers, vehicle plate numbers, stands, and direct phone links.
+
+**Why:**
+- Connects Metropolitan University student ride-sharing groups directly with registered Sylhet CNG drivers while keeping student and driver authentication sessions cleanly separated.

@@ -72,3 +72,8 @@
 - **Prompt:** Created a homepage outline and Stitch mockup (`sharecng_home(1).html`) inspired by Uber's split hero and feature cards using ShareCNG's Pine & Teal tokens, then asked to integrate it into the PHP/Bootstrap app with local images and post-login redirects to `home.php`.
 - **AI Output:** Converted the mockup into `home.php` wired to `Ride::getAllRoutes()`, `Ride::getFilteredRides()`, and `api/join_ride.php`, updated `includes/header.php` with the `Home` link, and updated `login.php` and `google_callback.php` to redirect to `home.php`.
 - **What I Changed & Why:** Populated `assets/img/` with my own local campus and CNG photos (`hero-1.jpg`–`hero-4.jpg`, `how-1.jpg`, `how-2.jpg`) and verified login, Google Sign-In, route search, and live seat joining from `home.php`.
+
+### 14. CNG Driver Portal, Dispatch Dashboard & Homepage Driver Directory
+- **Prompt:** Requested a lightweight CNG driver registration, login, vehicle profile, and password reset portal (`driver_auth.php`, `driver_dashboard.php`, `driver_password.php`), a live student ride request dispatch feed with trip acceptance, and an on-duty driver directory strip on `home.php`.
+- **AI Output:** Created the `drivers` schema and `rides.driver_id` column, implemented `src/Driver.php`, `driver_auth.php`, `driver_dashboard.php`, and `driver_password.php`, wired Driver Portal navigation links across `includes/header.php` and `login.php`, and added the **Registered Campus CNG Drivers** section to `home.php`.
+- **What I Changed & Why:** Verified end-to-end flow by posting a student ride, accepting the trip from the driver dashboard, testing driver password reset/change, and checking the live driver cards on `home.php`.
