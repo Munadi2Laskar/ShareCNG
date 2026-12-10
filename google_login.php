@@ -3,7 +3,13 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once __DIR__ . '/config/google.php';
+if (file_exists(__DIR__ . '/config/google.php')) {
+    require_once __DIR__ . '/config/google.php';
+} else {
+    define('GOOGLE_CLIENT_ID', getenv('GOOGLE_CLIENT_ID') ?: '');
+    define('GOOGLE_CLIENT_SECRET', getenv('GOOGLE_CLIENT_SECRET') ?: '');
+    define('GOOGLE_REDIRECT_URI', getenv('GOOGLE_REDIRECT_URI') ?: '');
+}
 
 $state = bin2hex(random_bytes(16));
 $_SESSION['oauth_state'] = $state;
