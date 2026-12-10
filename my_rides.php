@@ -38,128 +38,228 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $userRides    = $rideModel->getUserRides($userId);
 $createdRides = $userRides['created'];
 $joinedRides  = $userRides['joined'];
+
+function formatMyRideDate(string $datetime): string
+{
+    $ts = strtotime($datetime);
+    if ($ts === false) {
+        return $datetime;
+    }
+    $dayStr  = date('Y-m-d', $ts);
+    $today   = date('Y-m-d');
+    $tom     = date('Y-m-d', strtotime('+1 day'));
+    $yest    = date('Y-m-d', strtotime('-1 day'));
+    $timeStr = date('h:i A', $ts);
+
+    if ($dayStr === $today) {
+        return 'Today · ' . $timeStr;
+    }
+    if ($dayStr === $tom) {
+        return 'Tomorrow · ' . $timeStr;
+    }
+    if ($dayStr === $yest) {
+        return 'Yesterday · ' . $timeStr;
+    }
+    return date('D, M j · h:i A', $ts);
+}
 ?>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="h3 text-success mb-0">My Rides</h1>
-    <div class="d-flex gap-2">
-        <a href="export_rides.php" class="btn btn-outline-success btn-sm">Export CSV</a>
-        <a href="create_ride.php" class="btn btn-success btn-sm">+ Post a Ride</a>
-    </div>
-</div>
+<div class="d-flex flex-column gap-4">
 
-<?php if ($error): ?>
-    <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
-<?php endif; ?>
-<?php if ($message): ?>
-    <div class="alert alert-success"><?= htmlspecialchars($message) ?></div>
-<?php endif; ?>
+    <!-- Page Header + Export CSV Action -->
+    <section class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
+        <div class="d-flex flex-column gap-1" style="max-width: 640px;">
+            <h1 class="cng-page-title">My Rides</h1>
+            <p class="cng-page-subtitle">Manage CNG seats you have joined, cancel rides you posted, or download your ride history.</p>
+        </div>
 
-<div class="p-4 bg-body border rounded shadow-sm mb-4">
-    <h2 class="h5 mb-3">Rides I Joined (<?= count($joinedRides) ?>)</h2>
-    <?php if (empty($joinedRides)): ?>
-        <p class="text-muted mb-0">You haven't joined any rides yet. <a href="index.php">Browse open rides</a>.</p>
-    <?php else: ?>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Route</th>
-                        <th>Departure</th>
-                        <th>Fare</th>
-                        <th>Posted By</th>
-                        <th>Seats</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <a href="export_rides.php" class="btn-cng-secondary">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">download</span>
+                <span>Export CSV</span>
+            </a>
+        </div>
+    </section>
+
+    <?php if ($error): ?>
+        <div class="p-3 rounded" style="background-color: var(--cng-error-container); color: var(--cng-on-error-container); font-size: 14px; font-weight: 600;">
+            <?= htmlspecialchars($error) ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($message): ?>
+        <div class="p-3 rounded" style="background-color: var(--cng-secondary-container); color: var(--cng-on-secondary-container); font-size: 14px; font-weight: 600;">
+            <?= htmlspecialchars($message) ?>
+        </div>
+    <?php endif; ?>
+
+    <!-- Section 1: Rides I Joined -->
+    <section aria-labelledby="joined-heading" class="d-flex flex-column gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <h2 id="joined-heading" class="cng-section-title">Rides I Joined</h2>
+            <span class="cng-badge-count cng-mono" role="status"><?= count($joinedRides) ?></span>
+        </div>
+
+        <?php if (empty($joinedRides)): ?>
+            <div class="cng-card">
+                <p class="cng-page-subtitle">You haven't joined any rides yet. <a href="index.php">Browse open rides</a>.</p>
+            </div>
+        <?php else: ?>
+            <div class="d-flex flex-column gap-3">
                 <?php foreach ($joinedRides as $ride): ?>
-                    <tr>
-                        <td class="fw-semibold"><?= htmlspecialchars($ride['pickup_point']) ?> → <?= htmlspecialchars($ride['dropoff_point']) ?></td>
-                        <td class="text-nowrap"><?= htmlspecialchars(date('D, M j — g:i A', strtotime($ride['departure_time']))) ?></td>
-                        <td class="text-nowrap">৳ <?= number_format((float) $ride['estimated_fare'], 2) ?></td>
-                        <td>
-                            <?= htmlspecialchars($ride['creator_name']) ?>
-                            <div class="small text-muted"><?= htmlspecialchars($ride['creator_phone']) ?></div>
-                        </td>
-                        <td class="text-nowrap"><?= (int) $ride['booked_seats'] ?> / <?= Ride::MAX_SEATS ?></td>
-                        <td>
-                            <?php if ($ride['status'] === 'Canceled'): ?>
-                                <span class="badge bg-secondary">Canceled</span>
-                            <?php elseif ($ride['status'] === 'Full'): ?>
-                                <span class="badge bg-danger">Full</span>
-                            <?php else: ?>
-                                <span class="badge bg-success">Open</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="text-end">
-                            <?php if ($ride['status'] !== 'Canceled'): ?>
-                                <form method="POST" action="my_rides.php" class="d-inline" onsubmit="return confirm('Leave this ride?');">
-                                    <?= Csrf::field() ?>
-                                    <input type="hidden" name="action" value="leave">
-                                    <input type="hidden" name="ride_id" value="<?= (int) $ride['id'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Leave</button>
-                                </form>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
-</div>
+                    <?php
+                        $booked     = (int) $ride['booked_seats'];
+                        $maxSeats   = Ride::MAX_SEATS;
+                        $isCanceled = $ride['status'] === 'Canceled';
+                        $isFull     = !$isCanceled && ($ride['status'] === 'Full' || $booked >= $maxSeats);
+                        $isMutedRow = $isCanceled || $isFull;
 
-<div class="p-4 bg-body border rounded shadow-sm">
-    <h2 class="h5 mb-3">Rides I Posted (<?= count($createdRides) ?>)</h2>
-    <?php if (empty($createdRides)): ?>
-        <p class="text-muted mb-0">You haven't posted any rides yet.</p>
-    <?php else: ?>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Route</th>
-                        <th>Departure</th>
-                        <th>Fare</th>
-                        <th>Seats</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($createdRides as $ride): ?>
-                    <tr>
-                        <td class="fw-semibold"><?= htmlspecialchars($ride['pickup_point']) ?> → <?= htmlspecialchars($ride['dropoff_point']) ?></td>
-                        <td class="text-nowrap"><?= htmlspecialchars(date('D, M j — g:i A', strtotime($ride['departure_time']))) ?></td>
-                        <td class="text-nowrap">৳ <?= number_format((float) $ride['estimated_fare'], 2) ?></td>
-                        <td class="text-nowrap"><?= (int) $ride['booked_seats'] ?> / <?= Ride::MAX_SEATS ?></td>
-                        <td>
-                            <?php if ($ride['status'] === 'Canceled'): ?>
-                                <span class="badge bg-secondary">Canceled</span>
-                            <?php elseif ($ride['status'] === 'Full'): ?>
-                                <span class="badge bg-danger">Full</span>
-                            <?php else: ?>
-                                <span class="badge bg-success">Open</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="text-end">
-                            <?php if ($ride['status'] !== 'Canceled'): ?>
-                                <form method="POST" action="my_rides.php" class="d-inline" onsubmit="return confirm('Cancel this ride for all passengers?');">
-                                    <?= Csrf::field() ?>
-                                    <input type="hidden" name="action" value="cancel">
-                                    <input type="hidden" name="ride_id" value="<?= (int) $ride['id'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel Ride</button>
-                                </form>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
+                        $totalFare  = (float) $ride['estimated_fare'];
+                        $perSeat    = (int) round($totalFare / $maxSeats);
+                        $departure  = formatMyRideDate($ride['departure_time']);
+                        $displayPickup  = str_replace('Metropolitan University Campus', 'MU Campus', $ride['pickup_point']);
+                        $displayDropoff = str_replace('Metropolitan University Campus', 'MU Campus', $ride['dropoff_point']);
+                    ?>
+                    <article class="cng-ride-row <?= $isMutedRow ? 'is-muted' : '' ?>">
+                        <div class="row g-3 align-items-center">
+                            <!-- Cols 1-5 -->
+                            <div class="col-12 col-md-5 d-flex flex-column gap-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <h3 class="cng-ride-title"><?= htmlspecialchars($displayPickup) ?> → <?= htmlspecialchars($displayDropoff) ?></h3>
+                                    <?php if ($isCanceled): ?>
+                                        <span class="cng-badge-canceled" role="status">Canceled</span>
+                                    <?php elseif ($isFull): ?>
+                                        <span class="cng-badge-full" role="status">Full</span>
+                                    <?php else: ?>
+                                        <span class="cng-badge-open" role="status">Open</span>
+                                    <?php endif; ?>
+                                </div>
+                                <p class="cng-ride-meta d-flex flex-wrap align-items-center gap-2">
+                                    <span class="cng-mono"><?= htmlspecialchars($departure) ?></span>
+                                    <span>·</span>
+                                    <span>Posted by <?= htmlspecialchars($ride['creator_name']) ?><?= !empty($ride['creator_phone']) ? ' (' . htmlspecialchars($ride['creator_phone']) . ')' : '' ?></span>
+                                </p>
+                            </div>
+
+                            <!-- Cols 6-8 -->
+                            <div class="col-6 col-md-3 d-flex flex-column gap-1">
+                                <span class="cng-fare-seat <?= $isMutedRow ? 'is-muted' : '' ?>">৳<?= $perSeat ?> / seat</span>
+                                <span class="cng-fare-total">৳<?= number_format($totalFare, 0) ?> est. total</span>
+                            </div>
+
+                            <!-- Cols 9-10 -->
+                            <div class="col-6 col-md-2 d-flex flex-column gap-1">
+                                <div class="cng-seat-dots" aria-label="<?= $booked ?> of <?= $maxSeats ?> seats filled">
+                                    <?php for ($i = 1; $i <= $maxSeats; $i++): ?>
+                                        <span class="cng-seat-dot <?= (!$isCanceled && $i <= $booked) ? 'is-filled' : '' ?>"></span>
+                                    <?php endfor; ?>
+                                </div>
+                                <span class="cng-mono small" style="color: var(--cng-text-muted);"><?= $booked ?> / <?= $maxSeats ?> seats</span>
+                            </div>
+
+                            <!-- Cols 11-12 -->
+                            <div class="col-12 col-md-2 d-flex justify-content-md-end align-items-center">
+                                <?php if (!$isCanceled): ?>
+                                    <form method="POST" action="my_rides.php" class="w-100 w-md-auto" onsubmit="return confirm('Leave this ride?');">
+                                        <?= Csrf::field() ?>
+                                        <input type="hidden" name="action" value="leave">
+                                        <input type="hidden" name="ride_id" value="<?= (int) $ride['id'] ?>">
+                                        <button type="submit" class="btn-cng-secondary is-leave w-100 w-md-auto">Leave Seat</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="cng-ride-meta fw-semibold">Canceled</span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </article>
                 <?php endforeach; ?>
-                </tbody>
-            </table>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- Section 2: Rides I Posted -->
+    <section aria-labelledby="posted-heading" class="d-flex flex-column gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <h2 id="posted-heading" class="cng-section-title">Rides I Posted</h2>
+            <span class="cng-badge-count cng-mono" role="status"><?= count($createdRides) ?></span>
         </div>
-    <?php endif; ?>
+
+        <?php if (empty($createdRides)): ?>
+            <div class="cng-card">
+                <p class="cng-page-subtitle">You haven't posted any rides yet. <a href="create_ride.php">Post a ride</a>.</p>
+            </div>
+        <?php else: ?>
+            <div class="d-flex flex-column gap-3">
+                <?php foreach ($createdRides as $ride): ?>
+                    <?php
+                        $booked     = (int) $ride['booked_seats'];
+                        $maxSeats   = Ride::MAX_SEATS;
+                        $isCanceled = $ride['status'] === 'Canceled';
+                        $isFull     = !$isCanceled && ($ride['status'] === 'Full' || $booked >= $maxSeats);
+                        $isMutedRow = $isCanceled || $isFull;
+
+                        $totalFare  = (float) $ride['estimated_fare'];
+                        $perSeat    = (int) round($totalFare / $maxSeats);
+                        $departure  = formatMyRideDate($ride['departure_time']);
+                        $displayPickup  = str_replace('Metropolitan University Campus', 'MU Campus', $ride['pickup_point']);
+                        $displayDropoff = str_replace('Metropolitan University Campus', 'MU Campus', $ride['dropoff_point']);
+                    ?>
+                    <article class="cng-ride-row <?= $isMutedRow ? 'is-muted' : '' ?>">
+                        <div class="row g-3 align-items-center">
+                            <!-- Cols 1-5 -->
+                            <div class="col-12 col-md-5 d-flex flex-column gap-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <h3 class="cng-ride-title"><?= htmlspecialchars($displayPickup) ?> → <?= htmlspecialchars($displayDropoff) ?></h3>
+                                    <?php if ($isCanceled): ?>
+                                        <span class="cng-badge-canceled" role="status">Canceled</span>
+                                    <?php elseif ($isFull): ?>
+                                        <span class="cng-badge-full" role="status">Full</span>
+                                    <?php else: ?>
+                                        <span class="cng-badge-open" role="status">Open</span>
+                                    <?php endif; ?>
+                                </div>
+                                <p class="cng-ride-meta d-flex flex-wrap align-items-center gap-2">
+                                    <span class="cng-mono"><?= htmlspecialchars($departure) ?></span>
+                                    <span>·</span>
+                                    <span>Created by you</span>
+                                </p>
+                            </div>
+
+                            <!-- Cols 6-8 -->
+                            <div class="col-6 col-md-3 d-flex flex-column gap-1">
+                                <span class="cng-fare-seat <?= $isMutedRow ? 'is-muted' : '' ?>">৳<?= $perSeat ?> / seat</span>
+                                <span class="cng-fare-total">৳<?= number_format($totalFare, 0) ?> est. total</span>
+                            </div>
+
+                            <!-- Cols 9-10 -->
+                            <div class="col-6 col-md-2 d-flex flex-column gap-1">
+                                <div class="cng-seat-dots" aria-label="<?= $booked ?> of <?= $maxSeats ?> seats filled">
+                                    <?php for ($i = 1; $i <= $maxSeats; $i++): ?>
+                                        <span class="cng-seat-dot <?= (!$isCanceled && $i <= $booked) ? 'is-filled' : '' ?>"></span>
+                                    <?php endfor; ?>
+                                </div>
+                                <span class="cng-mono small" style="color: var(--cng-text-muted);"><?= $booked ?> / <?= $maxSeats ?> seats</span>
+                            </div>
+
+                            <!-- Cols 11-12 -->
+                            <div class="col-12 col-md-2 d-flex justify-content-md-end align-items-center">
+                                <?php if (!$isCanceled): ?>
+                                    <form method="POST" action="my_rides.php" class="w-100 w-md-auto" onsubmit="return confirm('Cancel this ride for all passengers?');">
+                                        <?= Csrf::field() ?>
+                                        <input type="hidden" name="action" value="cancel">
+                                        <input type="hidden" name="ride_id" value="<?= (int) $ride['id'] ?>">
+                                        <button type="submit" class="btn-cng-danger w-100 w-md-auto">Cancel Ride</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="cng-ride-meta fw-semibold">Canceled</span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -100,3 +100,18 @@
 
 **Why:**
 - Persists theme preferences across sessions, allows students to export commute records for expense tracking, and prevents Cross-Site Request Forgery on both form submissions and AJAX seat-booking requests.
+
+
+---
+
+### 2026-12-10 — UI/UX Overhaul: Material 3 Pine & Teal Design System & Card-Based Ride Board
+
+**What I did:**
+- **Design System & Tokens (`assets/css/style.css`):** Created a shared stylesheet mapping a Material 3 Pine (`#003B1B` / `#96D5A3`) and Teal (`#006A61` / `#6BD8CB`) color palette to Bootstrap 5.3 CSS variables across `[data-bs-theme="light"]` and `[data-bs-theme="dark"]`, using a `1120px` max-width container, `14px` card radii, `10px` control radii, and `9999px` pill badges.
+- **Typography, Icons & Navigation Shell (`includes/header.php`, `includes/footer.php`):** Loaded `Bricolage Grotesque`, `Manrope`, `JetBrains Mono` (with `tabular-nums`), and `Material Symbols Outlined`, added a sticky top header with brand mark (`ShareCNG · MU Sylhet`), navigation pills, theme toggle icon button, logged-in student initials badge, and a non-blocking toast notification helper (`showCngToast()`).
+- **Ride Board, Post a Ride & My Rides Overhaul (`index.php`, `create_ride.php`, `my_rides.php`):** Replaced plain HTML tables with responsive 12-column ride cards featuring per-seat fare split callouts, 5-dot visual seat indicators, clickable route filter chips (`?route_id=`), live in-place AJAX seat booking updates, a 2-column **Post a CNG Ride** layout with a live **Fare Split Preview** sidebar, and structured **My Rides** sections (`Rides I Joined` and `Rides I Posted`).
+- **Header Redirect Ordering (`create_ride.php`):** Moved `session_start()`, CSRF validation, and `Ride::createRide()` redirect handling above `includes/header.php` so `header('Location: index.php')` executes before HTML output begins.
+
+**Why:**
+- Replaces generic table layouts with a cohesive, accessible transit interface tailored for Metropolitan University students in both light and dark modes while preserving all PHP/PDO/CSRF/AJAX functionality.
+

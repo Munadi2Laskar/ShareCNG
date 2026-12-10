@@ -5,6 +5,19 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../src/Csrf.php';
 $isDark = !empty($_SESSION['dark_mode']);
 $csrfToken = Csrf::token();
+$currentPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
+
+// Build initials & student badge when logged in
+$userInitials = '';
+$userBadgeText = '';
+if (isset($_SESSION['user_id'])) {
+    $rawName = trim((string) ($_SESSION['user_name'] ?? 'Student'));
+    $parts = preg_split('/\s+/', $rawName);
+    $userInitials = strtoupper(substr($parts[0] ?? 'S', 0, 1) . substr($parts[1] ?? ($parts[0] ?? 'T'), 0, 1));
+    $firstName = $parts[0] ?? $rawName;
+    $studentId = trim((string) ($_SESSION['student_id'] ?? ''));
+    $userBadgeText = $studentId !== '' ? ($firstName . ' · ' . $studentId) : $rawName;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="<?= $isDark ? 'dark' : 'light' ?>">
@@ -13,36 +26,84 @@ $csrfToken = Csrf::token();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
     <title>ShareCNG — Campus Commute Pool</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-body-tertiary d-flex flex-column min-vh-100">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">ShareCNG</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item"><a class="nav-link" href="index.php">Rides</a></li>
-                <?php if (isset($_SESSION['user_id'])): ?>
-                    <li class="nav-item"><a class="nav-link" href="create_ride.php">Post a Ride</a></li>
-                    <li class="nav-item"><a class="nav-link" href="my_rides.php">My Rides</a></li>
-                    <li class="nav-item"><a class="nav-link" href="profile.php">Profile (<?= htmlspecialchars($_SESSION['user_name']) ?>)</a></li>
-                    <li class="nav-item"><a class="nav-link text-warning" href="logout.php">Logout</a></li>
-                <?php else: ?>
-                    <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
-                    <li class="nav-item"><a class="nav-link" href="signup.php">Sign Up</a></li>
-                <?php endif; ?>
-                <li class="nav-item ms-lg-2">
-                    <a class="btn btn-sm btn-outline-light" href="toggle_theme.php">
-                        <?= $isDark ? '☀ Light' : '🌙 Dark' ?>
-                    </a>
-                </li>
-            </ul>
+    <!-- Google Fonts: Bricolage Grotesque, Manrope & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Material Symbols Outlined -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 + ShareCNG Design System -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<header class="cng-header">
+    <div class="cng-container py-2 py-md-3 d-flex align-items-center justify-content-between gap-3">
+        <!-- Brand Mark -->
+        <a href="index.php" class="d-flex align-items-center gap-2 text-decoration-none">
+            <span class="cng-brand-icon">
+                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">electric_rickshaw</span>
+            </span>
+            <span class="d-flex flex-column">
+                <span class="cng-brand-title">ShareCNG</span>
+                <span class="cng-brand-sub">MU Sylhet</span>
+            </span>
+        </a>
+
+        <!-- Primary Navigation Links -->
+        <nav aria-label="Main navigation" class="d-none d-md-flex align-items-center gap-1">
+            <a href="index.php" class="cng-nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>">Ride Board</a>
+            <a href="create_ride.php" class="cng-nav-link <?= $currentPage === 'create_ride.php' ? 'active' : '' ?>">Post a Ride</a>
+            <a href="my_rides.php" class="cng-nav-link <?= $currentPage === 'my_rides.php' ? 'active' : '' ?>">My Rides</a>
+        </nav>
+
+        <!-- Right Controls: Theme Toggle, Student Pill / Auth & Mobile Menu -->
+        <div class="d-flex align-items-center gap-2">
+            <a href="toggle_theme.php" class="cng-icon-btn" aria-label="<?= $isDark ? 'Switch to light mode' : 'Switch to dark mode' ?>" title="<?= $isDark ? 'Switch to light mode' : 'Switch to dark mode' ?>">
+                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true"><?= $isDark ? 'light_mode' : 'dark_mode' ?></span>
+            </a>
+
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <a href="profile.php" class="cng-user-pill d-none d-sm-inline-flex" title="Profile & Settings">
+                    <span class="cng-avatar-circle"><?= htmlspecialchars($userInitials) ?></span>
+                    <span><?= htmlspecialchars($userBadgeText) ?></span>
+                </a>
+                <a href="logout.php" class="cng-icon-btn d-none d-md-inline-flex" aria-label="Logout" title="Logout">
+                    <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">logout</span>
+                </a>
+            <?php else: ?>
+                <a href="login.php" class="cng-nav-link d-none d-sm-inline-flex <?= $currentPage === 'login.php' ? 'active' : '' ?>">Login</a>
+                <a href="signup.php" class="btn-cng-primary">Sign Up</a>
+            <?php endif; ?>
+
+            <!-- Mobile Drawer Toggle -->
+            <button class="cng-icon-btn d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNavDrawer" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Open menu">
+                <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">menu</span>
+            </button>
         </div>
     </div>
-</nav>
 
-<main class="container my-4 flex-grow-1">
+    <!-- Mobile Navigation Collapse -->
+    <div class="collapse d-md-none border-top" id="mobileNavDrawer">
+        <div class="cng-container py-3 d-flex flex-column gap-1">
+            <a href="index.php" class="cng-nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>">Ride Board</a>
+            <a href="create_ride.php" class="cng-nav-link <?= $currentPage === 'create_ride.php' ? 'active' : '' ?>">Post a Ride</a>
+            <a href="my_rides.php" class="cng-nav-link <?= $currentPage === 'my_rides.php' ? 'active' : '' ?>">My Rides</a>
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <a href="profile.php" class="cng-nav-link <?= in_array($currentPage, ['profile.php', 'change_password.php'], true) ? 'active' : '' ?>">
+                    Profile (<?= htmlspecialchars($_SESSION['user_name']) ?>)
+                </a>
+                <a href="logout.php" class="cng-nav-link text-danger">Logout</a>
+            <?php else: ?>
+                <a href="login.php" class="cng-nav-link <?= $currentPage === 'login.php' ? 'active' : '' ?>">Login</a>
+                <a href="signup.php" class="cng-nav-link <?= $currentPage === 'signup.php' ? 'active' : '' ?>">Sign Up</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</header>
+
+<main class="cng-container py-4 py-md-5 flex-grow-1">
