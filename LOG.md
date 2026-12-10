@@ -64,3 +64,15 @@
 
 **Why:**
 - Core ride posting and transactional 5-seat capacity enforcement must be in place before building the ride board, route filter/pagination, and AJAX seat-joining endpoint.
+
+---
+
+### 2026-12-10 — Ride Board, Manual Route Filtering & Pagination, and AJAX Join Endpoint
+
+**What I did:**
+- Implemented `countFilteredRides()` and `getFilteredRides()` in `src/Ride.php` myself (without AI) using PDO prepared statements, `JOIN`s across `rides`, `routes`, `users`, and `passengers`, and integer-bound `LIMIT` and `OFFSET` parameters.
+- Built the main ride board in `index.php` with a route filter dropdown (`Filter by Route` + `Reset` link), paginated ride table preserving query parameters across pages, seat counters (`booked / 5`), status badges, and client-side `fetch()` integration.
+- Created `api/join_ride.php` to validate sessions/JSON payloads, invoke `Ride::joinRide()`, and return JSON responses for live seat booking without page reloads.
+
+**Why:**
+- Writing the route filtering and pagination SQL/PHP logic manually ensures complete familiarity for live code modifications during evaluation, while `api/join_ride.php` separates asynchronous JSON booking from page rendering.

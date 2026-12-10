@@ -37,3 +37,8 @@
 - **Prompt:** Asked for `src/Ride.php` (ride creation and transactional 5-seat joining logic) and `create_ride.php`, then debugged a PHP tag syntax error in `includes/header.php` and matched column names to `sql/schema.sql`.
 - **AI Output:** Generated `Ride::getAllRoutes()`, `Ride::createRide()`, and `Ride::joinRide()` using PDO transactions and `SELECT ... FOR UPDATE`, plus `create_ride.php` with JS and PHP validation.
 - **What I Changed & Why:** Aligned the `routes` query and dropdown labels with the exact schema columns (`pickup_point`, `dropoff_point`, `estimated_fare`) and left `getFilteredRides()` and `countFilteredRides()` unimplemented so I can write the route filtering and pagination queries manually without AI.
+
+### 7. AJAX Seat-Joining Endpoint (`api/join_ride.php`) & Ride Board Integration (`index.php`)
+- **Prompt:** Asked for `api/join_ride.php` and a schema blueprint for `index.php`, then reviewed `index.php` after manually implementing `countFilteredRides()`, `getFilteredRides()`, route filtering, and pagination.
+- **AI Output:** Generated the JSON endpoint `api/join_ride.php` (handling `POST` JSON input, session checks, HTTP status codes, and `Ride::joinRide()`) and flagged duplicate `header.php` includes and the `api/join_ride.php` / `create_ride.php` paths in `index.php`.
+- **What I Changed & Why:** Wrote `countFilteredRides()`, `getFilteredRides()`, and the `index.php` route filter + pagination logic completely myself without AI, updated the filter label/reset button on `index.php`, and wired the `fetch()` request to `api/join_ride.php`.
