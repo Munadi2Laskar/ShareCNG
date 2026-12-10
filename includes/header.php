@@ -24,6 +24,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <li class="nav-item"><a class="nav-link" href="index.php">Rides</a></li>
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <li class="nav-item"><a class="nav-link" href="create_ride.php">Post a Ride</a></li>
+                    <li class="nav-item"><a class="nav-link" href="my_rides.php">My Rides</a></li>
                     <li class="nav-item"><a class="nav-link" href="profile.php">Profile (<?= htmlspecialchars($_SESSION['user_name']) ?>)</a></li>
                     <li class="nav-item"><a class="nav-link text-warning" href="logout.php">Logout</a></li>
                 <?php else: ?>

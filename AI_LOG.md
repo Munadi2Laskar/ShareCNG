@@ -42,3 +42,8 @@
 - **Prompt:** Asked for `api/join_ride.php` and a schema blueprint for `index.php`, then reviewed `index.php` after manually implementing `countFilteredRides()`, `getFilteredRides()`, route filtering, and pagination.
 - **AI Output:** Generated the JSON endpoint `api/join_ride.php` (handling `POST` JSON input, session checks, HTTP status codes, and `Ride::joinRide()`) and flagged duplicate `header.php` includes and the `api/join_ride.php` / `create_ride.php` paths in `index.php`.
 - **What I Changed & Why:** Wrote `countFilteredRides()`, `getFilteredRides()`, and the `index.php` route filter + pagination logic completely myself without AI, updated the filter label/reset button on `index.php`, and wired the `fetch()` request to `api/join_ride.php`.
+
+### 8. My Rides Dashboard, Leave Ride & Cancel Ride (`src/Ride.php`, `my_rides.php`)
+- **Prompt:** Asked for ride management actions (leaving a joined ride, canceling a posted ride) and a personal rides dashboard (`my_rides.php`).
+- **AI Output:** Generated transactional `leaveRide()` (with automatic `Full` → `Open` status restoration), `cancelRide()`, and `getUserRides()` methods in `src/Ride.php`, plus `my_rides.php` and a navbar link in `includes/header.php`.
+- **What I Changed & Why:** Integrated the new methods into `src/Ride.php` alongside my existing `Ride` class methods and tested leaving and canceling rides locally via XAMPP.

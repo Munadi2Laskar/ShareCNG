@@ -76,3 +76,15 @@
 
 **Why:**
 - Writing the route filtering and pagination SQL/PHP logic manually ensures complete familiarity for live code modifications during evaluation, while `api/join_ride.php` separates asynchronous JSON booking from page rendering.
+
+---
+
+### 2026-12-10 — My Rides Dashboard, Leave Ride & Cancel Ride (`src/Ride.php`, `my_rides.php`)
+
+**What I did:**
+- Added `leaveRide()`, `cancelRide()`, and `getUserRides()` to `src/Ride.php` using transactions (`FOR UPDATE` row locking) so leaving a `Full` ride automatically reopens it to `Open` when a seat becomes available, and creators can cancel their own rides.
+- Built `my_rides.php` displaying separate tables for **Rides I Joined** (with a **Leave** action) and **Rides I Posted** (with a **Cancel Ride** action).
+- Added the **My Rides** link to `includes/header.php` for logged-in users and verified leaving and canceling rides end-to-end.
+
+**Why:**
+- Completes the full ride booking lifecycle so students can manage their upcoming commutes and free up seats or cancel rides when plans change.

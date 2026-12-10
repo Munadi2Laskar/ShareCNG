@@ -183,5 +183,98 @@ class Ride
         $stmt->execute();
         return $stmt->fetchAll();
     }
-    // and countFilteredRides(?int $routeId): int - DONE!
+    
+    public function leaveRide(int $rideId, int $userId): array
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $rideStmt = $this->db->prepare("SELECT id, status FROM rides WHERE id = ? FOR UPDATE");
+            $rideStmt->execute([$rideId]);
+            $ride = $rideStmt->fetch();
+
+            if (!$ride) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Ride not found.'];
+            }
+
+            if ($ride['status'] === 'Canceled') {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Cannot leave a canceled ride.'];
+            }
+
+            $delStmt = $this->db->prepare("DELETE FROM passengers WHERE ride_id = ? AND user_id = ?");
+            $delStmt->execute([$rideId, $userId]);
+
+            if ($delStmt->rowCount() === 0) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'You are not a passenger on this ride.'];
+            }
+
+            $countStmt = $this->db->prepare("SELECT COUNT(*) FROM passengers WHERE ride_id = ?");
+            $countStmt->execute([$rideId]);
+            $remainingSeats = (int) $countStmt->fetchColumn();
+
+            if ($ride['status'] === 'Full' && $remainingSeats < self::MAX_SEATS) {
+                $reopenStmt = $this->db->prepare("UPDATE rides SET status = 'Open' WHERE id = ?");
+                $reopenStmt->execute([$rideId]);
+            }
+
+            $this->db->commit();
+            return ['success' => true, 'message' => 'You left the ride.'];
+        } catch (PDOException $e) {
+            $this->db->rollBack();
+            return ['success' => false, 'message' => 'Could not leave ride due to a database error.'];
+        }
+    }
+
+    public function cancelRide(int $rideId, int $creatorId): array
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE rides SET status = 'Canceled' WHERE id = ? AND creator_id = ? AND status != 'Canceled'"
+        );
+        $stmt->execute([$rideId, $creatorId]);
+
+        if ($stmt->rowCount() === 0) {
+            return ['success' => false, 'message' => 'Unable to cancel ride (not found, not yours, or already canceled).'];
+        }
+
+        return ['success' => true, 'message' => 'Ride canceled successfully.'];
+    }
+
+    public function getUserRides(int $userId): array
+    {
+        // Rides created by this user
+        $createdStmt = $this->db->prepare(
+            "SELECT r.id, r.departure_time, r.status,
+                    rt.pickup_point, rt.dropoff_point, rt.estimated_fare,
+                    COUNT(p.id) AS booked_seats
+             FROM rides r
+             JOIN routes rt ON r.route_id = rt.id
+             LEFT JOIN passengers p ON p.ride_id = r.id
+             WHERE r.creator_id = ?
+             GROUP BY r.id
+             ORDER BY r.departure_time DESC"
+        );
+        $createdStmt->execute([$userId]);
+        $created = $createdStmt->fetchAll();
+
+        // Rides joined by this user
+        $joinedStmt = $this->db->prepare(
+            "SELECT r.id, r.creator_id, r.departure_time, r.status,
+                    rt.pickup_point, rt.dropoff_point, rt.estimated_fare,
+                    u.name AS creator_name, u.phone AS creator_phone,
+                    (SELECT COUNT(*) FROM passengers p2 WHERE p2.ride_id = r.id) AS booked_seats
+             FROM passengers p
+             JOIN rides r ON p.ride_id = r.id
+             JOIN routes rt ON r.route_id = rt.id
+             JOIN users u ON r.creator_id = u.id
+             WHERE p.user_id = ?
+             ORDER BY r.departure_time DESC"
+        );
+        $joinedStmt->execute([$userId]);
+        $joined = $joinedStmt->fetchAll();
+
+        return ['created' => $created, 'joined' => $joined];
+    }
 }
