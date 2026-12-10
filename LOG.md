@@ -137,3 +137,16 @@
 
 **Why:**
 - Allows Metropolitan University students to sign in with Google in one click while still capturing their Student ID and phone number for ride coordination, and keeps the public Ride Board focused on active rides without losing personal history until cleared.
+
+---
+
+### 2026-12-10 — Uber-Inspired Homepage (`home.php`), Local Campus Visuals & Post-Login Routing
+
+**What I did:**
+- **Landing Homepage (`home.php`):** Built a responsive landing page matching the Material 3 Pine & Teal design system with a split hero (interactive route finder + 2×2 Sylhet campus CNG photo collage), 3-column feature cards, 2-column "How ShareCNG Works" cards, a live preview of the top 3 upcoming open rides with in-place AJAX seat booking, and a 4-column campus footer.
+- **Navigation & Post-Login Redirects (`includes/header.php`, `login.php`, `google_callback.php`, `.htaccess`):** Added a **Home** link to desktop and mobile navigation, pointed the top-left `ShareCNG · MU Sylhet` brand mark to `home.php`, and updated `login.php` and `google_callback.php` so successful logins land on `home.php`.
+- **Local Visual Assets (`assets/img/`):** Added local hero and workflow images (`hero-1.jpg`–`hero-4.jpg`, `how-1.jpg`, `how-2.jpg`) for fast, offline-safe rendering in XAMPP.
+
+**Why:**
+- Gives visitors and returning students an informative, welcoming entry point showcasing campus routes, fare splits, and live upcoming rides before jumping into the full Ride Board.
+

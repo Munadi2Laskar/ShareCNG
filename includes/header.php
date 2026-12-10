@@ -44,7 +44,7 @@ if (isset($_SESSION['user_id'])) {
 <header class="cng-header">
     <div class="cng-container py-2 py-md-3 d-flex align-items-center justify-content-between gap-3">
         <!-- Brand Mark -->
-        <a href="index.php" class="d-flex align-items-center gap-2 text-decoration-none">
+        <a href="home.php" class="d-flex align-items-center gap-2 text-decoration-none">
             <span class="cng-brand-icon">
                 <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">electric_rickshaw</span>
             </span>
@@ -56,6 +56,7 @@ if (isset($_SESSION['user_id'])) {
 
         <!-- Primary Navigation Links -->
         <nav aria-label="Main navigation" class="d-none d-md-flex align-items-center gap-1">
+            <a href="home.php" class="cng-nav-link <?= $currentPage === 'home.php' ? 'active' : '' ?>">Home</a>
             <a href="index.php" class="cng-nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>">Ride Board</a>
             <a href="create_ride.php" class="cng-nav-link <?= $currentPage === 'create_ride.php' ? 'active' : '' ?>">Post a Ride</a>
             <a href="my_rides.php" class="cng-nav-link <?= $currentPage === 'my_rides.php' ? 'active' : '' ?>">My Rides</a>
@@ -90,6 +91,7 @@ if (isset($_SESSION['user_id'])) {
     <!-- Mobile Navigation Collapse -->
     <div class="collapse d-md-none border-top" id="mobileNavDrawer">
         <div class="cng-container py-3 d-flex flex-column gap-1">
+            <a href="home.php" class="cng-nav-link <?= $currentPage === 'home.php' ? 'active' : '' ?>">Home</a>
             <a href="index.php" class="cng-nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>">Ride Board</a>
             <a href="create_ride.php" class="cng-nav-link <?= $currentPage === 'create_ride.php' ? 'active' : '' ?>">Post a Ride</a>
             <a href="my_rides.php" class="cng-nav-link <?= $currentPage === 'my_rides.php' ? 'active' : '' ?>">My Rides</a>

@@ -62,7 +62,7 @@ class User
         return $user ?: null;
     }
 
-public function updateProfile(int $userId, string $name, string $phone, ?string $studentId = null): array
+    public function updateProfile(int $userId, string $name, string $phone, ?string $studentId = null): array
     {
         try {
             if ($studentId !== null && $studentId !== '') {

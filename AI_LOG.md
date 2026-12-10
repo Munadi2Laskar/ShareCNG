@@ -67,3 +67,8 @@
 - **Prompt:** Asked to add Google Sign-In (linking existing accounts by email and allowing first-time Google users to complete their Student ID on `profile.php`) and to automatically hide canceled rides from the public Ride Board with a manual flush button in `my_rides.php`.
 - **AI Output:** Implemented `google_callback.php`, `User::loginWithGoogle()`, one-time `student_id` completion in `User::updateProfile()` and `profile.php`, `WHERE status != 'Canceled'` filtering in `Ride::countFilteredRides()`/`Ride::getFilteredRides()`, and `Ride::flushCanceledRides()` wired to a **Clear Canceled** form in `my_rides.php`.
 - **What I Changed & Why:** Verified both new and returning Google Sign-In flows, ensured `config/google.php` stays excluded from version control, and tested hiding and flushing canceled rides.
+
+### 13. Landing Homepage (`home.php`), Local Assets & Post-Login Redirects
+- **Prompt:** Created a homepage outline and Stitch mockup (`sharecng_home(1).html`) inspired by Uber's split hero and feature cards using ShareCNG's Pine & Teal tokens, then asked to integrate it into the PHP/Bootstrap app with local images and post-login redirects to `home.php`.
+- **AI Output:** Converted the mockup into `home.php` wired to `Ride::getAllRoutes()`, `Ride::getFilteredRides()`, and `api/join_ride.php`, updated `includes/header.php` with the `Home` link, and updated `login.php` and `google_callback.php` to redirect to `home.php`.
+- **What I Changed & Why:** Populated `assets/img/` with my own local campus and CNG photos (`hero-1.jpg`–`hero-4.jpg`, `how-1.jpg`, `how-2.jpg`) and verified login, Google Sign-In, route search, and live seat joining from `home.php`.

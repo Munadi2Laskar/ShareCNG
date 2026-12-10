@@ -101,5 +101,5 @@ if (empty($user['student_id']) || empty($user['phone'])) {
     exit;
 }
 
-header('Location: index.php');
+header('Location: home.php');
 exit;

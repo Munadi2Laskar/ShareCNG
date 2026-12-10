@@ -7,7 +7,7 @@ require_once __DIR__ . '/src/Csrf.php';
 require_once __DIR__ . '/src/User.php';
 
 if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
+    header('Location: home.php');
     exit;
 }
 
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['student_id'] = $result['user']['student_id'] ?? '';
             $_SESSION['dark_mode']  = !empty($result['user']['dark_mode']) ? 1 : 0;
 
-            header('Location: index.php');
+            header('Location: home.php');
             exit;
         } else {
             $error = $result['message'];
