@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $_SESSION['user_id']   = $result['user']['id'];
             $_SESSION['user_name'] = $result['user']['name'];
+            $_SESSION['dark_mode'] = (int) ($result['user']['dark_mode'] ?? 0);
             header('Location: index.php');
             exit;
         } else {

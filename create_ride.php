@@ -7,27 +7,26 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-$rideModel = new Ride();
-$routes = $rideModel->getAllRoutes();
-$error = '';
+$rideModel = new Ride();$routes = $rideModel->getAllRoutes();$error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $routeId       = (int) ($_POST['route_id'] ?? 0);
-    $departureRaw  = trim($_POST['departure_time'] ?? '');
-    $creatorJoins  = isset($_POST['creator_joins']);
+    $routeId      = (int) ($_POST['route_id'] ?? 0);
+    $departureRaw = trim($_POST['departure_time'] ?? '');
+    $creatorJoins = isset($_POST['creator_joins']);
 
-    if ($routeId <= 0 || $departureRaw === '') {
-        $error = 'Please select a route and departure date/time.';
+    if (!Csrf::validate($_POST['csrf_token'] ?? null)) {
+        $error = 'Invalid or expired security token. Please refresh and try again.';
+    } elseif ($routeId <= 0 || $departureRaw === '') {$error = 'Please select a route and departure date/time.';
     } else {
         // Convert HTML datetime-local (YYYY-MM-DDTHH:MM) to MySQL DATETIME (YYYY-MM-DD HH:MM:SS)
-        $departureTime = str_replace('T', ' ', $departureRaw) . ':00';
-        $result = $rideModel->createRide((int) $_SESSION['user_id'], $routeId, $departureTime, $creatorJoins);
+        $departureTime = str_replace('T', ' ',$departureRaw) . ':00';
+        $result =$rideModel->createRide((int) $_SESSION['user_id'],$routeId, $departureTime,$creatorJoins);
 
         if ($result['success']) {
             header('Location: index.php');
             exit;
         } else {
-            $error = $result['message'];
+            $error =$result['message'];
         }
     }
 }
@@ -44,13 +43,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form id="createRideForm" method="POST" action="create_ride.php" novalidate>
+                    <?= Csrf::field() ?>
                     <div class="mb-3">
                         <label class="form-label">Select Route</label>
                         <select name="route_id" id="routeSelect" class="form-select" required>
                             <option value="">-- Choose a route --</option>
-                                <?php foreach ($routes as $route): ?>
+                            <?php foreach ($routes as$route): ?>
                                 <option value="<?= (int) $route['id'] ?>">
-                                    <?= htmlspecialchars($route['pickup_point'] . ' → ' . $route['dropoff_point']) ?>
+                                    <?= htmlspecialchars($route['pickup_point'] . ' → ' .$route['dropoff_point']) ?>
                                     (Total ৳<?= htmlspecialchars($route['estimated_fare']) ?> / ~৳<?= (int) ceil($route['estimated_fare'] / 5) ?> per seat)
                                 </option>
                             <?php endforeach; ?>

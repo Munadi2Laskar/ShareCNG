@@ -21,7 +21,7 @@ $totalPages = max(1, (int) ceil($totalRides / $perPage));
 $rides      = $rideModel->getFilteredRides($routeId, $perPage, $offset, $currentUserId);
 ?>
 
-<div class="p-4 bg-white rounded shadow-sm mb-4">
+<div class="p-4 bg-body border rounded shadow-sm mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h1 class="h3 text-success mb-1">ShareCNG Ride Board</h1>
@@ -37,7 +37,7 @@ $rides      = $rideModel->getFilteredRides($routeId, $perPage, $offset, $current
     </div>
 </div>
 
-<div class="p-4 bg-white rounded shadow-sm">
+<div class="p-4 bg-body border rounded shadow-sm mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h2 class="h5 mb-0">Available Rides</h2>
 
@@ -67,7 +67,7 @@ $rides      = $rideModel->getFilteredRides($routeId, $perPage, $offset, $current
     <?php else: ?>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead>
                     <tr>
                         <th>Route</th>
                         <th>Departure</th>
@@ -159,10 +159,15 @@ document.querySelectorAll('.js-join-ride').forEach(function (btn) {
         const originalText = btn.textContent;
         btn.textContent = 'Joining…';
 
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
         try {
             const res = await fetch('api/join_ride.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
                 body: JSON.stringify({ ride_id: rideId })
             });
 

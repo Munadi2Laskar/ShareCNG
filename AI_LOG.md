@@ -47,3 +47,8 @@
 - **Prompt:** Asked for ride management actions (leaving a joined ride, canceling a posted ride) and a personal rides dashboard (`my_rides.php`).
 - **AI Output:** Generated transactional `leaveRide()` (with automatic `Full` → `Open` status restoration), `cancelRide()`, and `getUserRides()` methods in `src/Ride.php`, plus `my_rides.php` and a navbar link in `includes/header.php`.
 - **What I Changed & Why:** Integrated the new methods into `src/Ride.php` alongside my existing `Ride` class methods and tested leaving and canceling rides locally via XAMPP.
+
+### 9. Three Advanced Features: Per-User Dark Mode, CSV Ride Export & CSRF Protection
+- **Prompt:** Asked to implement three advanced features: database-persisted Dark Mode, CSV ride history export, and CSRF token protection across forms and AJAX endpoints, plus fix dark-mode contrast issues on cards and table headers.
+- **AI Output:** Generated `toggle_theme.php`, `User::updateDarkMode()`, `export_rides.php`, `src/Csrf.php`, `data-bs-theme` integration in `includes/header.php`, and CSRF token checks across `create_ride.php`, `my_rides.php`, `profile.php`, `change_password.php`, `index.php`, and `api/join_ride.php`.
+- **What I Changed & Why:** Replaced hardcoded `bg-white` and `table-light` Bootstrap classes with `bg-body` and `bg-body-tertiary` so dark mode renders with proper contrast, fixed duplicate/misplaced HTML markup in `includes/header.php`, `create_ride.php`, and `my_rides.php`, and verified token rejection on tampered form submissions.

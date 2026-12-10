@@ -17,7 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name  = trim($_POST['name'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
 
-    if ($name === '' || $phone === '') {
+    if (!Csrf::validate($_POST['csrf_token'] ?? null)) {
+        $profileError = 'Invalid or expired security token. Please refresh and try again.';
+    } elseif ($name === '' || $phone === '') {
         $profileError = 'Name and phone number cannot be empty.';
     } else {
         $result = $userModel->updateProfile($userId, $name, $phone);
@@ -55,6 +57,7 @@ if (!$currentUser) {
                 <?php endif; ?>
 
                 <form id="profileForm" method="POST" action="profile.php" novalidate>
+                    <?= Csrf::field() ?>
                     <div class="mb-3">
                         <label class="form-label">Full Name</label>
                         <input type="text" name="name" id="profileName" class="form-control"

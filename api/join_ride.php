@@ -17,6 +17,14 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+require_once __DIR__ . '/../src/Csrf.php';
+$headerToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+if (!Csrf::validate($headerToken)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Invalid CSRF token. Please reload the page.']);
+    exit;
+}
+
 $rawInput = file_get_contents('php://input');
 $data = json_decode($rawInput, true);
 $rideId = isset($data['ride_id']) ? (int) $data['ride_id'] : 0;

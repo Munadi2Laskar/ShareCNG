@@ -54,7 +54,7 @@ class User
     public function getUserById(int $userId): ?array
     {
         $stmt = $this->db->prepare(
-            "SELECT id, name, student_id, email, phone, created_at FROM users WHERE id = ? LIMIT 1"
+            "SELECT id, name, student_id, email, phone, dark_mode, created_at FROM users WHERE id = ? LIMIT 1"
         );
         $stmt->execute([$userId]);
         $user = $stmt->fetch();
@@ -118,5 +118,11 @@ class User
         } catch (PDOException $e) {
             return ['success' => false, 'message' => 'Something went wrong while resetting the password. Please try again.'];
         }
+    }
+
+    public function updateDarkMode(int $userId, bool $enabled): bool
+    {
+        $stmt = $this->db->prepare("UPDATE users SET dark_mode = ? WHERE id = ?");
+        return $stmt->execute([$enabled ? 1 : 0, $userId]);
     }
 }

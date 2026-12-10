@@ -88,3 +88,15 @@
 
 **Why:**
 - Completes the full ride booking lifecycle so students can manage their upcoming commutes and free up seats or cancel rides when plans change.
+
+---
+
+### 2026-12-10 — Advanced Features: Per-User Dark Mode, CSV Ride Export & CSRF Protection
+
+**What I did:**
+- **Per-User Dark Mode:** Added a `dark_mode` boolean column to `users`, implemented `User::updateDarkMode()` and `toggle_theme.php`, bound Bootstrap 5.3's `data-bs-theme` attribute in `includes/header.php`, and replaced hardcoded `bg-white` / `table-light` classes with theme-adaptive `bg-body` and `bg-body-tertiary` utilities across all pages.
+- **CSV Ride History Export:** Created `export_rides.php` using `fputcsv()` to download a formatted `.csv` report of all rides posted or joined by the logged-in student, linked from `my_rides.php`.
+- **CSRF Token Protection:** Built `src/Csrf.php` (`random_bytes(32)` session tokens + `hash_equals()` verification), added hidden `csrf_token` fields to `create_ride.php`, `my_rides.php`, `profile.php`, and `change_password.php`, and added `<meta name="csrf-token">` + `X-CSRF-Token` header verification to `index.php` and `api/join_ride.php`.
+
+**Why:**
+- Persists theme preferences across sessions, allows students to export commute records for expense tracking, and prevents Cross-Site Request Forgery on both form submissions and AJAX seat-booking requests.

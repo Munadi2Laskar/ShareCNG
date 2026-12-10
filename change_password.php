@@ -12,7 +12,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $newPassword     = $_POST['new_password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    if ($newPassword === '' || $confirmPassword === '') {
+    if (!Csrf::validate($_POST['csrf_token'] ?? null)) {
+        $error = 'Invalid or expired security token. Please refresh and try again.';
+    } elseif ($newPassword === '' || $confirmPassword === '') {
         $error = 'Please fill in all password fields.';
     } elseif (strlen($newPassword) < 6) {
         $error = 'New password must be at least 6 characters long.';
@@ -74,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form id="changePasswordForm" method="POST" action="change_password.php" novalidate>
+                    <?= Csrf::field() ?>
                     <?php if ($isLoggedIn): ?>
                         <div class="mb-3">
                             <label class="form-label">Current Password</label>
