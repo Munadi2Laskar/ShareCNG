@@ -111,7 +111,77 @@ class Ride
         }
     }
 
-    // TODO (No-AI Feature — write manually):
-    // Add getFilteredRides(?int $routeId, int $limit, int $offset, ?int $currentUserId = null): array
-    // and countFilteredRides(?int $routeId): int
+    // Added getFilteredRides(?int $routeId, int $limit, int $offset, ?int $currentUserId = null): array
+        public function countFilteredRides(?int $routeId = null): int
+    {
+        $sql = "SELECT COUNT(*) FROM rides";
+        $params = [];
+
+        if ($routeId !== null) {
+            $sql .= " WHERE route_id = ?";
+            $params[] = $routeId;
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getFilteredRides(?int $routeId, int $limit, int $offset, ?int $currentUserId = null): array
+    {
+        $selects = [
+            "r.id",
+            "r.route_id",
+            "r.creator_id",
+            "r.departure_time",
+            "r.status",
+            "r.created_at",
+            "rt.pickup_point",
+            "rt.dropoff_point",
+            "rt.estimated_fare",
+            "u.name AS creator_name",
+            "u.student_id AS creator_student_id",
+            "u.phone AS creator_phone",
+            "COUNT(p.id) AS booked_seats",
+        ];
+
+        $params = [];
+
+        if ($currentUserId !== null) {
+            $selects[] = "MAX(CASE WHEN p.user_id = ? THEN 1 ELSE 0 END) AS already_joined";
+            $params[] = $currentUserId;
+        }
+
+        $sql = "SELECT " . implode(", ", $selects) . "
+                FROM rides r
+                JOIN routes rt ON r.route_id = rt.id
+                JOIN users  u  ON r.creator_id = u.id
+                LEFT JOIN passengers p ON p.ride_id = r.id";
+
+        if ($routeId !== null) {
+            $sql .= " WHERE r.route_id = ?";
+            $params[] = $routeId;
+        }
+
+        $sql .= " GROUP BY r.id
+                  ORDER BY r.departure_time ASC
+                  LIMIT ? OFFSET ?";
+
+        $params[] = $limit;
+        $params[] = $offset;
+
+        $stmt = $this->db->prepare($sql);
+
+        // Bind LIMIT/OFFSET as integers so PDO doesn't quote them as strings
+        $position = 1;
+        foreach ($params as $value) {
+            $type = is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR;
+            $stmt->bindValue($position++, $value, $type);
+        }
+
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+    // and countFilteredRides(?int $routeId): int - DONE!
 }
