@@ -37,12 +37,12 @@ if (isset($_SESSION['user_id'])) {
 
     <!-- Bootstrap 5.3 + ShareCNG Design System -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="assets/css/style.css?v=2" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
 <!-- Live PS3 / PSP XMB-style wavy ribbon background -->
-<canvas id="xmb-wave-bg" aria-hidden="true"></canvas>
+<canvas id="xmb-wave-bg" aria-hidden="true" style="position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0;"></canvas>
 
 <header class="cng-header position-relative" style="z-index: 20;">
     <div class="cng-container py-2 py-md-3 d-flex align-items-center justify-content-between gap-3">
