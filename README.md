@@ -1,10 +1,16 @@
-# ShareCNG — CNG Ride-Sharing & Dispatch Platform
+# ShareCNG - CNG Ride-Sharing & Dispatch Platform
 
 **Live Demo:** [https://sharecng.onrender.com](https://sharecng.onrender.com)
 
 **ShareCNG** is a full-stack campus ride-sharing and CNG dispatch web application built for **Metropolitan University (MU), Bateshwar, Sylhet**. It enables verified students to post or claim one of **5 seats** on scheduled CNG auto-rickshaw trips—splitting standard ৳100–৳180 solo fares down to **৳20–৳36 per seat**—while connecting student groups with registered local CNG drivers through an isolated Driver Portal.
 
 ---
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/ae633783-ff07-45f3-90f7-0958c8e32ebc" width="650"></td>
+    <td><img src="https://github.com/user-attachments/assets/fdaf3999-2cb4-4418-a591-75962070ed34" width="650"></td>
+  </tr>
+</table>
 
 ## Key Features
 
