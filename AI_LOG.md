@@ -77,3 +77,9 @@
 - **Prompt:** Requested a lightweight CNG driver registration, login, vehicle profile, and password reset portal (`driver_auth.php`, `driver_dashboard.php`, `driver_password.php`), a live student ride request dispatch feed with trip acceptance, and an on-duty driver directory strip on `home.php`.
 - **AI Output:** Created the `drivers` schema and `rides.driver_id` column, implemented `src/Driver.php`, `driver_auth.php`, `driver_dashboard.php`, and `driver_password.php`, wired Driver Portal navigation links across `includes/header.php` and `login.php`, and added the **Registered Campus CNG Drivers** section to `home.php`.
 - **What I Changed & Why:** Verified end-to-end flow by posting a student ride, accepting the trip from the driver dashboard, testing driver password reset/change, and checking the live driver cards on `home.php`.
+
+### 15. XMB-Style Animated Wave Background & Live Deployment Polish
+- **Prompt:** Requested integrating the PS3/PSP XMB-style wavy ribbon and string `<canvas>` animation from the design mockup across all ShareCNG pages without bringing over Tailwind or extra mockup markup, and disabling Google OAuth in the live deployment.
+- **AI Output:** Added `<canvas id="xmb-wave-bg">` to `includes/header.php`, layered `<header>` and `<main>` above it in `assets/css/style.css`, and adapted the HTML5 Canvas script in `includes/footer.php` to read Bootstrap's `data-bs-theme` attribute and honor `prefers-reduced-motion`.
+- **What I Changed & Why:** Verified smooth wave animation in both light and dark themes across student and driver pages, updated `LOG.md` and `AI_LOG.md`, and pushed to GitHub to trigger automatic deployment on Render.
+

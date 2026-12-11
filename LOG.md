@@ -161,3 +161,15 @@
 
 **Why:**
 - Connects Metropolitan University student ride-sharing groups directly with registered Sylhet CNG drivers while keeping student and driver authentication sessions cleanly separated.
+
+---
+
+### 2026-12-11 — PS3 / PSP XMB-Style Animated Wave Background & Production Cleanup
+
+**What I did:**
+- **Global XMB Wave Canvas (`includes/header.php`, `assets/css/style.css`, `includes/footer.php`):** Added a fixed, pointer-transparent `<canvas id="xmb-wave-bg">` behind the shared layout (`z-index: 0`) rendering layered Pine (`#14532D` / `#96D5A3`) and Teal (`#0D9488` / `#6BD8CB`) ribbons and harmonic strings that adapt to light/dark mode (`data-bs-theme`) and respect `prefers-reduced-motion`.
+- **Production Auth Cleanup (`login.php`, `signup.php`):** Guarded the Google Sign-In button behind a local config/environment check so live deployments without Google OAuth secrets display clean Student ID/email authentication without unused OAuth buttons.
+
+**Why:**
+- Gives every page in ShareCNG a cohesive, lightweight animated backdrop aligned with the Pine & Teal Material 3 palette while keeping the live Render deployment self-contained.
+

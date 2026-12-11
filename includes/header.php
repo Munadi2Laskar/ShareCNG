@@ -41,7 +41,10 @@ if (isset($_SESSION['user_id'])) {
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-<header class="cng-header">
+<!-- Live PS3 / PSP XMB-style wavy ribbon background -->
+<canvas id="xmb-wave-bg" aria-hidden="true"></canvas>
+
+<header class="cng-header position-relative" style="z-index: 20;">
     <div class="cng-container py-2 py-md-3 d-flex align-items-center justify-content-between gap-3">
         <!-- Brand Mark -->
         <a href="home.php" class="d-flex align-items-center gap-2 text-decoration-none">
@@ -121,4 +124,4 @@ if (isset($_SESSION['user_id'])) {
     </div>
 </header>
 
-<main class="cng-container py-4 py-md-5 flex-grow-1">
+<main class="cng-container py-4 py-md-5 flex-grow-1 position-relative" style="z-index: 10;">
