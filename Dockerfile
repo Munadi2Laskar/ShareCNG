@@ -1,8 +1,7 @@
 FROM php:8.2-apache
 
 RUN docker-php-ext-install pdo pdo_mysql \
-    && echo "DirectoryIndex home.php index.php" > /etc/apache2/conf-available/sharecng-dir.conf \
-    && a2enconf sharecng-dir
+    && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 COPY . /var/www/html/
 
