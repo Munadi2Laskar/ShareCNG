@@ -1,4 +1,4 @@
-# ShareCNG — Campus CNG Auto-Rickshaw Ride-Sharing & Dispatch Platform
+# ShareCNG — CNG Ride-Sharing & Dispatch Platform
 
 **Live Demo:** [https://sharecng.onrender.com](https://sharecng.onrender.com)
 
